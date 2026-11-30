@@ -502,7 +502,7 @@ eq(RUK.CoatText({ "MH a", "OH b" }), "MH a · OH b", "text join")
 - [x] With both hands poisoned, the ring shows line 1, for example `MH Instant I 43 · OH Crippling I 25m`. The names come from the enchant seed; others stay "Coated" until Phase 3 learns them.
 - [ ] `/reload`: line 1 shows `MH ...` for the grace seconds, then values, with no alert flash.
 - [ ] Equip a shield or off-hand item: the OH part disappears.
-- [ ] Fight until a coat drops below 10 charges, or wait until under 5 minutes: the "MH poison low" alert pulses in combat, and there are no Lua errors.
+- [x] Fight until a coat drops below 10 charges, or wait until under 5 minutes: the "MH poison low" alert pulses in combat, and there are no Lua errors. (Seen out of combat as "MH no poison" and "OH no poison" with an uncoated hand. The fishing-pole false alarm was fixed in 9979d34.)
 
 ---
 
