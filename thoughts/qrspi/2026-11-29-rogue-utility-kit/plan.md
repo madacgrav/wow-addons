@@ -259,9 +259,10 @@ If lint flags other missing Forever globals that the code really uses, add them 
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script on `RogueUtilityKit` shows no errors. Warnings are allowed only for globals listed in `.luacheckrc`.
-- [ ] robocopy deploy exits with a code from 0 to 7.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script on `RogueUtilityKit` shows no errors. Warnings are allowed only for globals listed in `.luacheckrc`.
+  - Deviation: the probe's skill scan uses `C_SkillInfo.GetNumSkillLines` / `GetSkillLineInfo` (Forever index), falling back to the classic globals. Phase 5's `RUK.ReadSkill` should do the same.
+- [x] robocopy deploy exits with a code from 0 to 7. Run it from PowerShell: Git Bash rewrites `/MIR` into a path.
 
 #### Manual (user, in game)
 - [ ] Non-rogue alt: `/ruk` prints "rogues only" and no Lua errors appear.
