@@ -17,7 +17,7 @@ end)
 -- version 2: pools/pins/detect added; nothing to convert from v1, MergeDefaults fills them. Bump + migrate here on schema change.
 -- pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
 local DEFAULTS = { version = 2, locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
-  pools = {}, pins = { map = true, minimap = true }, detect = true, lureAlert = true }
+  pools = {}, pins = { map = true, minimap = true }, detect = true, lureAlert = true, recastWindow = 2 }
 local CHAR_DEFAULTS = { catches = {} }
 
 TB.On("ADDON_LOADED", function(name)
@@ -131,7 +131,8 @@ end)
 TB.On("UNIT_SPELLCAST_CHANNEL_STOP", function(unit)
   if unit == "player" and TB.lastChannel then TB.lastChannel.stopT = GetTime() end
 end)
--- cast bar + got-away count: a fishing cast that ends with no fishing loot within 1s counts as a miss
+-- cast bar + got-away count: a fishing cast that ends with no fishing loot within 1s counts as a miss,
+-- unless a new fishing cast starts within recastWindow s
 TB.session = { misses = 0 }
 TB.Trace = Trace
 -- traces for /tb probe and /tb camp: casts and crafts
@@ -258,6 +259,7 @@ table.insert(TB.inits, function()
 end)
 TB.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   if unit ~= "player" or not IsFishing(spellID) then return end
+  TB.lastCastT = GetTime()
   local _, _, _, st, et = UnitChannelInfo("player")
   if not st or TB.Secret(st) or TB.Secret(et) then st = GetTime() * 1000; et = st + TB.DATA.castSeconds * 1000 end
   TB.StartCastBar(st, et)
@@ -267,9 +269,9 @@ TB.On("UNIT_SPELLCAST_CHANNEL_STOP", function(unit)
   if unit ~= "player" or not (TB.lastChannel and IsFishing(TB.lastChannel.spellID)) then return end
   TB.StopCastBar()
   TB.ReelMode(false)
-  local stopT = GetTime()
-  C_Timer.After(1, function()
-    if TB.IsMiss(stopT, TB.lastLootT) then
+  local stopT, window = GetTime(), TB.db.recastWindow or 0
+  C_Timer.After(math.max(1, window), function()
+    if TB.IsMiss(stopT, TB.lastLootT, TB.lastCastT, window) then
       TB.session.misses = TB.session.misses + 1
       TB.Refresh()
     end
@@ -483,5 +485,9 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "unbind" then
     if InCombatLockdown() then TB.Print("can't change the cast key in combat")
     else TB.db.castKey = nil; TB.BindCast(); TB.Print("cast key cleared") end
-  else TB.Print("/tb show||hide||lock||reset||probe||flash||lure||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
+  elseif cmd == "recast" then
+    local n = tonumber((msg or ""):match("^%s*%S+%s+(%S+)"))
+    if not n then TB.Print("usage: /tb recast <seconds 0-5>; now " .. TB.db.recastWindow .. "s")
+    else TB.db.recastWindow = math.max(0, math.min(5, n)); TB.Print("recast window " .. TB.db.recastWindow .. "s") end
+  else TB.Print("/tb show||hide||lock||reset||probe||flash||lure||pins map||minimap||detect||camp||bind <key>||unbind||recast <s>") end -- || prints one pipe; a bare |h starts a chat link escape
 end
