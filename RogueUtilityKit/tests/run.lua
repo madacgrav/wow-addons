@@ -47,4 +47,20 @@ eq(RUK.Coatable(2, 15), true, "dagger coatable")
 eq(RUK.Coatable(2, 20), false, "fishing pole not coatable")
 eq(RUK.Coatable(4, 6), false, "shield not coatable")
 
+-- Phase 3
+local PI = RUK.DATA.poisons.instant
+eq(RUK.BestRank(PI, { [6947] = 3, [8928] = 1 }), 8928, "best rank top")
+eq(RUK.BestRank(PI, { [6947] = 3 }), 6947, "best rank low")
+eq(RUK.BestRank(PI, {}), nil, "best rank none")
+eq(RUK.BestRank(nil, {}), nil, "best rank no family")
+eq(RUK.CoatMacro(8928, 17), "/use item:8928\n/use 17", "coat macro")
+eq(RUK.CoatMacro(nil, 16), nil, "coat macro nil")
+local m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 1 }, 2, 12); eq(m[2], 8928, "learn in window")
+m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 1 }, 2, 14); eq(m[2], nil, "learn out of window")
+m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 2 }, 2, 11); eq(m[2], nil, "learn unchanged id")
+m = RUK.LearnEnchant({ [2] = 1 }, { item = 8928, t = 10, prevID = 1 }, 2, 11); eq(m[2], 8928, "learn overwrite")
+m = RUK.LearnEnchant({}, nil, 2, 11); eq(m[2], nil, "learn no pending")
+local rx, ry = RUK.RingPoint(1, 4, 10, 0); eq(math.floor(ry + 0.5), 10, "ring top"); eq(math.floor(rx + 0.5), 0, "ring top x")
+rx = RUK.RingPoint(2, 4, 10, 0); eq(math.floor(rx + 0.5), 10, "ring right")
+
 print("all tests passed")

@@ -17,7 +17,8 @@ end)
 -- version 1. Bump + migrate here on schema change.
 local DEFAULTS = { version = 1, locked = false, shown = true, frames = {}, lastProbe = {}, minimapAngle = 160,
   warnMin = 5, warnCharges = 10, sound = false }
-local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false } }
+local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false }, stoneOn = false,
+  pref = { mh = { family = "instant", stone = "sharpening" }, oh = { family = "crippling", stone = "sharpening" } } }
 
 RUK.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
@@ -52,5 +53,14 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   local cmd = (msg or ""):lower():match("^%s*(%S*)")
   local rest = (msg or ""):lower():match("^%s*%S+%s+(.-)%s*$")
   if cmd == "probe" then RUK.Probe(rest)
-  else RUK.Print("/ruk probe [combat||coat mh||coat oh||pick||poisons||grace]") end -- || prints one pipe
+  elseif cmd == "config" or cmd == "" then RUK.ToggleSettings()
+  elseif cmd == "family" or cmd == "stone" then
+    local hand, val = (rest or ""):match("^(%a+)%s+(%a+)$")
+    local list = cmd == "family" and RUK.DATA.poisons or RUK.DATA.stones
+    if (hand == "mh" or hand == "oh") and list[val] then RUK.char.pref[hand][cmd] = val; RUK.Refresh()
+    else RUK.Print("/ruk " .. cmd .. " mh||oh <name>") end
+  elseif cmd == "ignore" then
+    if rest == "mh" or rest == "oh" then RUK.char.ignore[rest] = not RUK.char.ignore[rest]; RUK.Refresh() end
+  elseif cmd == "stones" then RUK.char.stoneOn = not RUK.char.stoneOn; RUK.Refresh()
+  else RUK.Print("/ruk config||family||stone||ignore||stones||probe") end -- || prints one pipe
 end

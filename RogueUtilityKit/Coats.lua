@@ -25,6 +25,82 @@ function RUK.ReadCoats()
   return last
 end
 
+-- tracked item IDs (poisons + stones; later phases append), built once
+local tracked
+function RUK.TrackedIDs()
+  if tracked then return tracked end
+  tracked = {}
+  for _, group in ipairs({ RUK.DATA.poisons, RUK.DATA.stones }) do
+    for _, ranks in pairs(group) do for _, r in ipairs(ranks) do tracked[#tracked + 1] = r[1] end end
+  end
+  for _, id in ipairs(RUK.DATA.extraTracked or {}) do tracked[#tracked + 1] = id end
+  return tracked
+end
+function RUK.Counts(ids)
+  local c = {}
+  for _, id in ipairs(ids) do c[id] = C_Item.GetItemCount(id) end
+  return c
+end
+
+local SLOT = { mh = 16, oh = 17 }
+RUK.pending = {}
+
+function RUK.CoatTooltip(hand)
+  local b, h = RUK.ring.icons["Coat_" .. hand], RUK.coats and RUK.coats[hand]
+  GameTooltip:AddLine(hand == "mh" and "Main hand" or "Off hand")
+  if h and h[2] == "skip" then GameTooltip:AddLine("Not a weapon you can coat", 0.7, 0.7, 0.7); return end
+  local part = h and RUK.CoatPart(hand == "mh" and "MH" or "OH", h[1], h[2],
+    RUK.CoatName(h[1], RUK.char.enchants, RUK.DATA.enchantSeed, RUK.DATA.itemName))
+  if part then GameTooltip:AddLine(part, 1, 1, 1) end
+  local fam = RUK.char.pref[hand].family
+  GameTooltip:AddLine("Left-click: " .. (b.item and RUK.DATA.itemName[b.item] or ("no " .. fam .. " poison")), 0.4, 1, 0.4)
+  if RUK.char.stoneOn then
+    GameTooltip:AddLine("Right-click: " .. (b.stone and RUK.DATA.itemName[b.stone] or ("no " .. RUK.char.pref[hand].stone .. " stone")), 0.4, 1, 0.4)
+    GameTooltip:AddLine("Apply the stone first, then the poison: only the latest coat is reported", 0.7, 0.7, 0.7, true)
+  end
+end
+
+table.insert(RUK.inits, function() -- after the ring init (UI.lua loads first)
+  for hand, slot in pairs(SLOT) do
+    local b = RUK.OrbitButton("Coat_" .. hand, true)
+    b:SetAttribute("type1", "macro"); b:SetAttribute("type2", "macro")
+    b:HookScript("PreClick", function(_, button, down)
+      if down then return end
+      local item = button == "LeftButton" and b.item or button == "RightButton" and RUK.char.stoneOn and b.stone
+      local cur = RUK.coats and RUK.coats[hand] and RUK.coats[hand][1]
+      if item then RUK.pending[hand] = { item = item, t = GetTime(), prevID = cur and cur.enchantID } end
+    end)
+    RUK.AttachTooltip(b, function() RUK.CoatTooltip(hand) end)
+  end
+  RUK.LayoutRing()
+end)
+
+-- coat buttons: best rank of the preferred family / stone, macro set out of combat; learns enchant IDs
+local function UpdateCoatButtons()
+  local counts = RUK.Counts(RUK.TrackedIDs())
+  RUK.counts = counts
+  for hand, slot in pairs(SLOT) do
+    local b, pref, h = RUK.ring.icons["Coat_" .. hand], RUK.char.pref[hand], RUK.coats[hand]
+    local coat, status = h[1], h[2]
+    local p = RUK.pending[hand]
+    if p and coat then
+      RUK.LearnEnchant(RUK.char.enchants, p, coat.enchantID, GetTime())
+      if GetTime() - p.t > 3 or (coat.enchantID and coat.enchantID ~= p.prevID) then RUK.pending[hand] = nil end
+    end
+    b.item = RUK.BestRank(RUK.DATA.poisons[pref.family], counts)
+    b.stone = RUK.char.stoneOn and RUK.BestRank(RUK.DATA.stones[pref.stone], counts) or nil
+    local skip = status == "skip"
+    b.icon:SetTexture(b.item and C_Item.GetItemIconByID(b.item) or "Interface\\Icons\\Ability_Poisons")
+    b.icon:SetDesaturated(skip or not b.item)
+    b.count:SetText(b.item and counts[b.item] or "")
+    RUK.SetAlert(b, status == "low" or status == "none")
+    if not InCombatLockdown() then
+      b:SetAttribute("macrotext1", not skip and RUK.CoatMacro(b.item, slot) or nil)
+      b:SetAttribute("macrotext2", not skip and RUK.CoatMacro(b.stone, slot) or nil)
+    end
+  end
+end
+
 local graceTimer
 function RUK.UpdateCoats()
   local c = RUK.ReadCoats()
@@ -46,11 +122,13 @@ function RUK.UpdateCoats()
   end
   RUK.ring.line1:SetText(RUK.CoatText(parts))
   RUK.SetCoatAlert(RUK.CoatAlert(RUK.coats.mh[2], RUK.coats.oh[2]))
+  UpdateCoatButtons()
 end
 table.insert(RUK.refreshers, RUK.UpdateCoats)
 
 RUK.On("UNIT_INVENTORY_CHANGED", function(u) if u == "player" then RUK.Refresh() end end)
 RUK.On("WEAPON_ENCHANT_CHANGED", RUK.Refresh)
+RUK.On("BAG_UPDATE_DELAYED", RUK.Refresh)
 
 -- backup poll: one read every 5s; full refresh only when state changed (minutes resolution)
 table.insert(RUK.inits, function()

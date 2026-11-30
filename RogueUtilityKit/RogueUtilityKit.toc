@@ -11,4 +11,5 @@ Logic.lua
 Core.lua
 UI.lua
 Coats.lua
+Settings.lua
 Probe.lua

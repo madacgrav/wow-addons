@@ -664,9 +664,13 @@ local x, y = RUK.RingPoint(1, 4, 10, 0); eq(math.floor(y + 0.5), 10, "ring top")
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script shows no errors.
-- [ ] Deploy succeeds.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script shows no errors.
+- [x] Deploy succeeds.
+- Implementation notes:
+  - The default OH family is `crippling`, matching the user's setup; Deadly unlocks at 30.
+  - Right-click (stone) clicks are also learned, so stone enchant IDs get classified as stones.
+  - A bare `/ruk` opens Settings.
 
 #### Manual
 - [ ] `/ruk config` opens the window. Escape closes it.
