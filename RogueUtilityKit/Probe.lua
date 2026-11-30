@@ -129,6 +129,24 @@ local function FirstNamed(frags)
   return hit
 end
 
+-- fallback: first bag item whose tooltip mentions Locked or Lockpicking; prints every such line (probe only)
+local function FirstLockedTip()
+  local hit
+  EachBagSlot(function(bag, slot)
+    local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(bag, slot)
+    if not (tip and tip.lines) then return end
+    for _, l in ipairs(tip.lines) do
+      local t = l.leftText
+      if t and not RUK.Secret(t) and (t:lower():find("locked", 1, true) or t:lower():find("lockpick", 1, true)) then
+        local name, info = BagName(bag, slot)
+        P("locked tip " .. tostring(info and info.itemID), tostring(name) .. ": " .. t)
+        hit = hit or { id = info and info.itemID, bag = bag, slot = slot, name = name }
+      end
+    end
+  end)
+  return hit
+end
+
 function RUK.Probe(mode)
   RUK.db.lastProbe = {}
   if not mode or mode == "" then Base()
@@ -141,7 +159,7 @@ function RUK.Probe(mode)
     TestButton("/use item:" .. p.id .. "\n/use " .. (mode == "coat mh" and 16 or 17),
       "Coat " .. (mode == "coat mh" and "MH" or "OH") .. ": click")
   elseif mode == "pick" then
-    local b = FirstNamed({ "lockbox", "junkbox", "locked chest" })
+    local b = FirstNamed({ "lockbox", "junkbox", "locked chest", "footlocker", "strongbox" }) or FirstLockedTip()
     if not b then RUK.Print("no lockbox in bags"); return end
     P("pick target", b.name .. " " .. b.id)
     TestButton("/cast Pick Lock\n/use " .. b.bag .. " " .. b.slot, "Pick lock: click")
