@@ -84,6 +84,14 @@ Side note: Apothecary Vials 279395 is a quest item that matched "vial". Harmless
 ## R12 — Poisons skill line: OBSERVED (info only)
 `C_TradeSkillUI.GetProfessionInfoBySkillLineID(40)` returns `Poisons 74/135`, so skill line 40 is right for the `"window"` fallback. **`/cast Poisons` from the secure test button opened the Poisons window** (user confirmed). `CONST.poisonsForm = "cast"`.
 
-## R6 — Pick Lock macro on a bag box: NOT YET RUN
+## R6 — Pick Lock macro on a bag box: OBSERVED (works)
+- The bag held two **Practice Lock** boxes, item **6712**, at 0,3 and 0,8. Their names match none of lockbox, junkbox or locked chest, so the probe's tooltip fallback found them.
+- First click, `/cast Pick Lock\n/use 0 3`: the next `/ruk probe pick` saw only one locked box and targeted `/use 0 8`. **The macro form picks a bag box.** `CONST.pickForm = "macro"`.
+- The `after click` enchant reads were unchanged, as expected.
+
+## R7 — "Locked" readable from a bag tooltip: OBSERVED
+`C_TooltipInfo.GetBagItem` line 2 reads `Locked` on a locked box, and disappears once the box is picked. Phase 5 can use it to skip boxes that are already picked: an item ID still in bags but no longer locked.
+
+**Phase 5 data:** add `[6712] = 1` (Practice Lock) to `RUK.DATA.lockboxes`.
 ## Grace timing: OBSERVED
 `grace first read: 3.2s has=true` after `/reload`. Before that, `GetWeaponEnchantInfo()`'s first return was nil. `CONST.graceSec = ceil(3.2) + 1 = 5`, the default, unchanged.

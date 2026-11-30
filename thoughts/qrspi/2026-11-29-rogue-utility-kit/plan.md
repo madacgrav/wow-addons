@@ -270,9 +270,9 @@ If lint flags other missing Forever globals that the code really uses, add them 
 - [x] `/ruk probe combat`, then attack a mob: the `ench combat …` line prints, showing `SECRET` or values. (Base probe run in combat: values readable.)
 - [x] Apply a sharpening stone on top of a poison, then `/ruk probe` (R2). (One enchant per hand; the most recent coat is reported.)
 - [x] `/ruk probe coat oh`, then click the button: the off hand is coated, and `after click` shows a new OH enchant ID (R3, R4). Note whether a replace dialog appeared. (Coated; no dialog reported.)
-- [ ] With a lockbox in bags, `/ruk probe pick`, then click: say whether the box was picked (R6).
-- [ ] `/ruk probe poisons`, then click: say whether the Poisons window opened (R12).
-- [ ] `/ruk probe grace`, then `/reload`: the `grace first read` line prints.
+- [x] With a lockbox in bags, `/ruk probe pick`, then click: say whether the box was picked (R6). (Practice Lock 6712 picked.)
+- [x] `/ruk probe poisons`, then click: say whether the Poisons window opened (R12). (Opened.)
+- [x] `/ruk probe grace`, then `/reload`: the `grace first read` line prints. (3.2s.)
 - [ ] Target a footlocker, then `/ruk probe` (R8), if one is nearby.
 - [ ] `/reload`: `RogueUtilityKitDB.lastProbe` still holds the last run.
 
@@ -499,7 +499,7 @@ eq(RUK.CoatText({ "MH a", "OH b" }), "MH a · OH b", "text join")
 - [x] Deploy succeeds.
 
 #### Manual
-- [ ] With both hands poisoned, the ring shows line 1, for example `MH Instant I 43 · OH Crippling I 25m`. The names come from the enchant seed; others stay "Coated" until Phase 3 learns them.
+- [x] With both hands poisoned, the ring shows line 1, for example `MH Instant I 43 · OH Crippling I 25m`. The names come from the enchant seed; others stay "Coated" until Phase 3 learns them.
 - [ ] `/reload`: line 1 shows `MH ...` for the grace seconds, then values, with no alert flash.
 - [ ] Equip a shield or off-hand item: the OH part disappears.
 - [ ] Fight until a coat drops below 10 charges, or wait until under 5 minutes: the "MH poison low" alert pulses in combat, and there are no Lua errors.
@@ -885,6 +885,7 @@ RUK.DATA.lockboxes = {
   [4632] = 1, [4633] = 25, [4634] = 70, [4636] = 125, [4637] = 175, [4638] = 225, [5758] = 225, [5759] = 225, [5760] = 225,
   [16882] = 1, [16883] = 70, [16884] = 175, [16885] = 250,
   [6354] = 1, [6355] = 70, [13875] = 175, [13918] = 250, [12033] = 275,
+  [6712] = 1, -- Practice Lock: seen in game (probe R6)
 }
 ```
 
