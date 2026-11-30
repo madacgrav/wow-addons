@@ -32,7 +32,7 @@ end
 
 local function Build()
   win = CreateFrame("Frame", "RUKSettings", UIParent, "BackdropTemplate")
-  win:SetSize(340, 580); win:SetFrameStrata("DIALOG")
+  win:SetSize(340, 490); win:SetFrameStrata("DIALOG")
   RUK.Skin(win, "Rogue Utility Kit", { close = true })
   RUK.MakeMovable(win, "settings", 280, 0, true)
   tinsert(UISpecialFrames, "RUKSettings") -- Escape closes it
@@ -63,17 +63,22 @@ local function Build()
     { "flash", "flash", "Flash Powder", { 1, 2, 5 } },
     { "blinding", "blinding", "Blinding Powder", { 1, 2, 5 } },
   }
+  -- label right-aligned against its dropdown, two columns, one row each
+  local function Labeled(text, dd)
+    local label = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("RIGHT", dd, "LEFT", -6, 0); label:SetText(text); label:SetTextColor(unpack(RUK.THEME.text))
+    return label
+  end
   for i, w in ipairs(WARN) do
     local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-    local x, wy = 20 + col * 156, y - 18 - row * 40
-    local label = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    label:SetPoint("TOPLEFT", x, wy); label:SetText(w[3]); label:SetTextColor(unpack(RUK.THEME.text))
     local labels = {}
     for _, n in ipairs(w[4]) do labels[n] = (n == 0 and "off") or tostring(n) end
-    dds[#dds + 1] = Dropdown(win, x, wy - 12, 130, w[4], labels,
+    local dd = Dropdown(win, 104 + col * 156, y - 20 - row * 30, 60, w[4], labels,
       function() return RUK.db[w[2]] end, function(v) Run("set " .. w[1] .. " " .. v) end)
+    Labeled(w[3], dd)
+    dds[#dds + 1] = dd
   end
-  y = y - 18 - 3 * 40
+  y = y - 20 - 3 * 30 - 6
 
   RUK.Header(win, "Ring", 16, y, 308)
   checks[#checks + 1] = Check(win, "Always show", 16, y - 14, function() return RUK.db.always end,
@@ -82,11 +87,11 @@ local function Build()
     function(on) if on ~= RUK.db.sound then Run("sound") end end)
   checks[#checks + 1] = Check(win, "Lock frames", 16, y - 40, function() return RUK.db.locked end,
     function(on) if on ~= RUK.db.locked then Run("lock") end end)
-  local peekLabel = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  peekLabel:SetPoint("TOPLEFT", 176, y - 36); peekLabel:SetText("Peek key"); peekLabel:SetTextColor(unpack(RUK.THEME.text))
-  dds[#dds + 1] = Dropdown(win, 176, y - 48, 130, { "alt", "ctrl", "shift", "none" },
+  local peek = Dropdown(win, 260, y - 42, 70, { "alt", "ctrl", "shift", "none" },
     { alt = "Alt", ctrl = "Ctrl", shift = "Shift", none = "None" },
     function() return RUK.db.peek end, function(v) Run("peek " .. v) end)
+  Labeled("Peek key", peek)
+  dds[#dds + 1] = peek
   RUK.Button(win, "Reset position", 130, function() Run("reset") end):SetPoint("BOTTOMLEFT", 16, 14)
 
   function win:Sync()
