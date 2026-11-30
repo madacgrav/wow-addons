@@ -15,8 +15,9 @@ events:SetScript("OnEvent", function(_, event, ...)
 end)
 
 -- version 1. Bump + migrate here on schema change.
-local DEFAULTS = { version = 1, locked = false, shown = true, frames = {}, lastProbe = {}, minimapAngle = 160 }
-local CHAR_DEFAULTS = { enchants = {} }
+local DEFAULTS = { version = 1, locked = false, shown = true, frames = {}, lastProbe = {}, minimapAngle = 160,
+  warnMin = 5, warnCharges = 10, sound = false }
+local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false } }
 
 RUK.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end

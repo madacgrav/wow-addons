@@ -21,10 +21,30 @@ Client: `1.60.1 71139`, out of combat (run 1, 2026-11-29, from screenshots). Bui
 - `C_PaperDollInfo.GetTemporaryEnchantmentInfo(16|17)` returns a table, but the probe didn't print its contents. It isn't needed.
 - **Decision:** `CONST.enchantAPI = "global"`.
 
-## R1 — in combat: NOT YET RUN
-`armed: enter combat` printed, but no `ench combat` line yet.
+## R1 — in combat: OBSERVED (run 3, open world, Hillsbrad)
+`ctx: 1.60.1 71139 combat true`. `GetWeaponEnchantInfo()` returned `true 1731763 58 323 | true 1387288 0 22 | false nil nil nil`, so **no value is secret in combat**. The coat alert can read live values in combat. Inside an instance is untested.
 
-## R2 — stone and poison on one weapon: NOT YET RUN
+## R2 — stone and poison on one weapon: PARTLY (run 2)
+Run 2 had a Rough Sharpening Stone applied to the MH. `ctx … last used 3775`.
+
+`GetWeaponEnchantInfo()` returned `true 1789829 0 40 | true 1684403 0 22 | false nil nil nil`.
+- MH: enchant **40** (Rough Sharpening Stone, the Classic enchant ID), **0 charges**, 29.8 min.
+- OH: enchant 22 (Crippling), still 28 min.
+
+**Only one enchant per hand is reported.** The earlier Instant coat (323) had 3.9 min left in run 1. It may have expired before the stone went on, or the stone may hide it. **Open:** apply Instant over the stone and re-probe. Two results are possible:
+- if MH then shows 323, poison wins the report;
+- if it shows 40, the API reports the stone and poison detection on that hand is blind.
+
+**Run 3:** Instant was applied over the stone (Instant 12 → 11 in bags). MH then reported **323, 58 charges, 28.9 min**. Applying a poison after a stone makes the poison the reported enchant.
+
+Whether the stone survives underneath is unknown, and the API can't show it. Taken with run 2, the read appears to report the **most recent** coat on each hand.
+
+Rules adopted for Phase 2:
+- a hand whose reported enchant is a known stone gets status `"stone"`: no poison warning, text `MH stone 29m`;
+- the coat tooltip advises applying the stone first, then the poison.
+
+Either way, a stone shows up as a temp enchant with 0 charges, so **a stone enchant ID must never count as a poison coat**. Seed `char.enchants` with 40 → 2862, and classify by item family.
+Rough Sharpening Stone item 2862 is confirmed. Its tooltip reads "Increase sharp weapon damage by 2 for 30 minutes. (1 Sec Cooldown)".
 
 ## R3 — enchant ID per poison: PARTLY
 323 is Instant I (inferred: charges, and Instant in bags). 22 is Crippling I (0 charges, fresh 30 min). Confirm with `coat` clicks (`after click` lines).
@@ -62,7 +82,8 @@ The user ran `/ruk probe coat oh` and the `RUKProbeButton` test button appeared.
 Side note: Apothecary Vials 279395 is a quest item that matched "vial". Harmless.
 
 ## R12 — Poisons skill line: OBSERVED (info only)
-`C_TradeSkillUI.GetProfessionInfoBySkillLineID(40)` returns `Poisons 74/135`, so skill line 40 is right for the `"window"` fallback. Whether `/cast Poisons` opens the window is NOT YET RUN.
+`C_TradeSkillUI.GetProfessionInfoBySkillLineID(40)` returns `Poisons 74/135`, so skill line 40 is right for the `"window"` fallback. **`/cast Poisons` from the secure test button opened the Poisons window** (user confirmed). `CONST.poisonsForm = "cast"`.
 
 ## R6 — Pick Lock macro on a bag box: NOT YET RUN
-## Grace timing: NOT YET RUN
+## Grace timing: OBSERVED
+`grace first read: 3.2s has=true` after `/reload`. Before that, `GetWeaponEnchantInfo()`'s first return was nil. `CONST.graceSec = ceil(3.2) + 1 = 5`, the default, unchanged.

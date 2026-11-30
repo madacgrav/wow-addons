@@ -266,10 +266,10 @@ If lint flags other missing Forever globals that the code really uses, add them 
 
 #### Manual (user, in game)
 - [ ] Non-rogue alt: `/ruk` prints "rogues only" and no Lua errors appear.
-- [ ] Rogue, with both weapons poisoned: `/ruk probe` prints `ench global …`, `skill.*` or `skill scan`, and `item <id>` lines with tooltip lines.
-- [ ] `/ruk probe combat`, then attack a mob: the `ench combat …` line prints, showing `SECRET` or values.
-- [ ] Apply a sharpening stone on top of a poison, then `/ruk probe` (R2).
-- [ ] `/ruk probe coat oh`, then click the button: the off hand is coated, and `after click` shows a new OH enchant ID (R3, R4). Note whether a replace dialog appeared.
+- [x] Rogue, with both weapons poisoned: `/ruk probe` prints `ench global …`, `skill.*` or `skill scan`, and `item <id>` lines with tooltip lines.
+- [x] `/ruk probe combat`, then attack a mob: the `ench combat …` line prints, showing `SECRET` or values. (Base probe run in combat: values readable.)
+- [x] Apply a sharpening stone on top of a poison, then `/ruk probe` (R2). (One enchant per hand; the most recent coat is reported.)
+- [x] `/ruk probe coat oh`, then click the button: the off hand is coated, and `after click` shows a new OH enchant ID (R3, R4). Note whether a replace dialog appeared. (Coated; no dialog reported.)
 - [ ] With a lockbox in bags, `/ruk probe pick`, then click: say whether the box was picked (R6).
 - [ ] `/ruk probe poisons`, then click: say whether the Poisons window opened (R12).
 - [ ] `/ruk probe grace`, then `/reload`: the `grace first read` line prints.
@@ -277,14 +277,14 @@ If lint flags other missing Forever globals that the code really uses, add them 
 - [ ] `/reload`: `RogueUtilityKitDB.lastProbe` still holds the last run.
 
 ### Checkpoint (do not start Phase 2 until all done)
-- [ ] Copy the `lastProbe` lines from `WTF\Account\<acct>\SavedVariables\RogueUtilityKit.lua`, or have the user paste them. Write `thoughts/qrspi/2026-11-29-rogue-utility-kit/probe-results.md`, with one section per R item, each marked observed / secret / error.
-- [ ] Update `RUK.CONST` in `Data.lua`:
+- [x] Copy the `lastProbe` lines from `WTF\Account\<acct>\SavedVariables\RogueUtilityKit.lua`, or have the user paste them. Write `thoughts/qrspi/2026-11-29-rogue-utility-kit/probe-results.md`, with one section per R item, each marked observed / secret / error.
+- [x] Update `RUK.CONST` in `Data.lua`. Result: `enchantAPI = "global"` confirmed. `graceSec`, `pickForm` and `poisonsForm` keep their defaults until R6, R12 and grace run (needed before Phases 4–5).
   - `enchantAPI`: the first API whose returns 2–4 and 6–8 were non-secret out of combat.
   - `graceSec`: `ceil(first read) + 1`, minimum 3.
   - `pickForm`: `"macro"` if R6 picked the box, else `"cast"`.
   - `poisonsForm`: `"cast"` if R12 opened the window, else `"window"`.
-- [ ] Replace or confirm the item IDs in Phase 2's `Data.lua` tables from the R9 dump. Any ID not seen stays, with the comment `-- Classic ID, unconfirmed`.
-- [ ] **Stop and ask the user** if any of these hold:
+- [x] Replace or confirm the item IDs in Phase 2's `Data.lua` tables from the R9 dump. Any ID not seen stays, with the comment `-- Classic ID, unconfirmed`.
+- [x] **Stop and ask the user** if any of these hold (none held: charges, time and ID are readable, and R4 coated the correct hand):
   - none of the enchant APIs return charges or time;
   - the enchant ID is secret out of combat;
   - R4 coated the wrong hand.
@@ -294,6 +294,12 @@ If lint flags other missing Forever globals that the code really uses, add them 
 ---
 
 ## Phase 2: Coat watch (read-only)
+
+**Adjustments from probe-results.md** (applied during implementation):
+- **Enchant seed table.** Add `RUK.DATA.enchantSeed = { [323] = 6947, [22] = 3775, [40] = 2862 }`. `CoatName` looks up learned enchants first, then the seed.
+- **Stones are not poison.** A hand whose enchant maps to a stone item (`RUK.DATA.stoneItem[item]`) gets a new `CoatStatus` result, `"stone"`. It raises no warning and is not a kit failure. `CoatPart` renders it as `MH <stone name> 29m`.
+- **Combat reads are readable** (R1). The alert uses live reads in combat, so no extrapolation is needed.
+- **UI helpers.** Phase 2 copies only `MakeMovable`, `AddGlow`/`SetAlert` and `AttachTooltip`. `Skin` and its helpers are copied in Phase 3, when the Settings window first needs them.
 
 ### Changes
 
@@ -488,12 +494,12 @@ eq(RUK.CoatText({ "MH a", "OH b" }), "MH a · OH b", "text join")
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script on `RogueUtilityKit` shows no errors.
-- [ ] Deploy succeeds.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script on `RogueUtilityKit` shows no errors.
+- [x] Deploy succeeds.
 
 #### Manual
-- [ ] With both hands poisoned, the ring shows line 1, for example `MH Coated 212 · OH Coated 25m`. The name stays "Coated" until Phase 3 learns it.
+- [ ] With both hands poisoned, the ring shows line 1, for example `MH Instant I 43 · OH Crippling I 25m`. The names come from the enchant seed; others stay "Coated" until Phase 3 learns them.
 - [ ] `/reload`: line 1 shows `MH ...` for the grace seconds, then values, with no alert flash.
 - [ ] Equip a shield or off-hand item: the OH part disappears.
 - [ ] Fight until a coat drops below 10 charges, or wait until under 5 minutes: the "MH poison low" alert pulses in combat, and there are no Lua errors.

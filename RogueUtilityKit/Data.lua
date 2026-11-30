@@ -7,10 +7,34 @@ RUK.DATA.probeNames = { "poison", "powder", "vial", "thieves", "thistle", "fadel
 
 -- set from probe-results.md at the Phase 1 checkpoint
 RUK.CONST = {
-  enchantAPI = "global",   -- "global" | "citem": whichever returned non-secret values in R1
-  graceSec = 5,            -- seconds from PLAYER_ENTERING_WORLD to the first valid enchant read, rounded up
+  enchantAPI = "global",   -- probe R1: global GetWeaponEnchantInfo, readable in and out of combat
+  graceSec = 5,            -- probe: first valid enchant read 3.2s after PLAYER_ENTERING_WORLD; ceil + 1
   pickForm = "macro",      -- "macro" = /cast Pick Lock + /use bag slot (R6 ok); "cast" = spell only, user clicks the box
-  poisonsForm = "cast",    -- "cast" = /cast Poisons (R12 ok); "window" = OpenTradeSkill(poisonsSkillLine)
+  poisonsForm = "cast",    -- probe R12: /cast Poisons opens the window; "window" = OpenTradeSkill(poisonsSkillLine)
   poisonsSkillLine = 40,
   lockSkillLine = 633,
 }
+
+-- Classic item IDs, cross-checked against Roguetastiq's catalogue (not copied).
+-- Confirmed in game by /ruk probe R9: 6947, 3775, 2862 (others: Classic ID, unconfirmed). Ranks low -> high.
+RUK.DATA.poisons = {
+  instant = { { 6947, "Instant I" }, { 6949, "Instant II" }, { 6950, "Instant III" }, { 8926, "Instant IV" }, { 8927, "Instant V" }, { 8928, "Instant VI" } },
+  deadly = { { 2892, "Deadly I" }, { 2893, "Deadly II" }, { 8984, "Deadly III" }, { 8985, "Deadly IV" } },
+  wound = { { 10918, "Wound I" }, { 10920, "Wound II" }, { 10921, "Wound III" }, { 10922, "Wound IV" } },
+  crippling = { { 3775, "Crippling I" }, { 3776, "Crippling II" } },
+  mindnumbing = { { 5237, "Mind-numbing I" }, { 6951, "Mind-numbing II" }, { 9186, "Mind-numbing III" } },
+}
+RUK.DATA.families = { "instant", "deadly", "wound", "crippling", "mindnumbing" }
+RUK.DATA.stones = {
+  sharpening = { { 2862, "Rough Sharpening" }, { 2863, "Coarse Sharpening" }, { 2871, "Heavy Sharpening" }, { 7964, "Solid Sharpening" }, { 12404, "Dense Sharpening" } },
+  weight = { { 3239, "Rough Weight" }, { 3240, "Coarse Weight" }, { 3241, "Heavy Weight" }, { 7965, "Solid Weight" }, { 12643, "Dense Weight" } },
+}
+-- weapon enchant ID -> item, seen by /ruk probe (Instant I, Crippling I, Rough Sharpening Stone); learned IDs override
+RUK.DATA.enchantSeed = { [323] = 6947, [22] = 3775, [40] = 2862 }
+
+-- itemID -> display name; itemID -> true for stones
+RUK.DATA.itemName, RUK.DATA.stoneItem = {}, {}
+for _, ranks in pairs(RUK.DATA.poisons) do for _, r in ipairs(ranks) do RUK.DATA.itemName[r[1]] = r[2] end end
+for _, ranks in pairs(RUK.DATA.stones) do
+  for _, r in ipairs(ranks) do RUK.DATA.itemName[r[1]] = r[2]; RUK.DATA.stoneItem[r[1]] = true end
+end
