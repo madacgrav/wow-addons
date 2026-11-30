@@ -5,8 +5,8 @@ local ADDON, RUK = ...
 function RUK.IsWeapon(slot)
   local id = GetInventoryItemID("player", slot)
   if not id then return false end
-  local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(id)
-  return classID == 2
+  local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(id)
+  return RUK.Coatable(classID, subID)
 end
 
 local last = {}

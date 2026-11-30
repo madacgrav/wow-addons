@@ -43,4 +43,8 @@ eq(RUK.CoatAlert("ok", "none"), "OH no poison", "alert oh none")
 eq(RUK.CoatAlert("low", "none"), "MH poison low", "alert mh first")
 eq(RUK.CoatAlert("stone", "skip"), nil, "alert quiet")
 
+eq(RUK.Coatable(2, 15), true, "dagger coatable")
+eq(RUK.Coatable(2, 20), false, "fishing pole not coatable")
+eq(RUK.Coatable(4, 6), false, "shield not coatable")
+
 print("all tests passed")

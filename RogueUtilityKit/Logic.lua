@@ -10,6 +10,9 @@ function RUK.MergeDefaults(sv, defaults)
   return sv
 end
 
+-- weapons a rogue can coat: item class 2, except fishing poles (subclass 20)
+function RUK.Coatable(classID, subID) return classID == 2 and subID ~= 20 end
+
 -- coat = { has, msLeft, charges, enchantID, weapon, stone }; opts = { warnMin, warnCharges, ignore }
 -- returns "ok" | "low" | "none" | "skip" | "unknown" | "stone"
 function RUK.CoatStatus(coat, opts)
