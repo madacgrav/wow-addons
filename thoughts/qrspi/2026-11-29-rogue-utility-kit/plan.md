@@ -1003,10 +1003,11 @@ eq(RUK.PickMacro("macro", nil), nil, "pick none")
   - **Practice Lock 6712** is added at skill 1.
 
 #### Manual
-- [ ] Line 2 shows `Lockpicking N/M`.
-- [ ] With a box in bags at or below your skill, the Lockbox button lights up. Clicking it picks the box, or with `pickForm = "cast"`, casts Pick Lock and you click the box.
-- [ ] After a skill-up, line 2 updates.
-- [ ] The core tooltip shows the Lockpicking info line, and the ring stays hidden because skill is never a failure.
+- [x] Line 2 shows `Lockpicking N/M`.
+- [x] With a box in bags at or below your skill, the Lockbox button lights up. Clicking it picks the box, or with `pickForm = "cast"`, casts Pick Lock and you click the box.
+- [ ] After a skill-up, line 2 updates. (Not testable at 135/135 cap.)
+- [x] The core tooltip shows the Lockpicking info line, and the ring stays hidden because skill is never a failure.
+  (User confirmed "Works", 2026-11-29.)
 
 ---
 
@@ -1100,11 +1101,11 @@ Versions match `## Version` in `RogueUtilityKit.toc`; each version is published 
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script shows no errors.
-- [ ] `grep -n "RogueUtilityKit" docs/index.html README.md .github/workflows/package-ruk.yml` shows all three.
-- [ ] `sed -n 's/^## Version: *\([^[:space:]]*\).*/\1/p' RogueUtilityKit/RogueUtilityKit.toc` prints `0.1.0`.
-- [ ] Deploy succeeds.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script shows no errors. (Its PERF hint flags the minimap button's drag-only OnUpdate, the same as WUK.)
+- [x] `grep -n "RogueUtilityKit" docs/index.html README.md .github/workflows/package-ruk.yml` shows all three.
+- [x] `sed -n 's/^## Version: *\([^[:space:]]*\).*/\1/p' RogueUtilityKit/RogueUtilityKit.toc` prints `0.1.0`.
+- [x] Deploy succeeds.
 
 #### Manual
 - [ ] Esc > Options > Keybindings > AddOns shows the "Rogue Utility Kit" header with 5 bindings. Bind the MH coat to a key, press it, and the main hand is coated.

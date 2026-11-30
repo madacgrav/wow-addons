@@ -9,6 +9,7 @@ Addons for WoW Forever. Each folder is one addon with its own README, changelog 
 - [WarlockCombatKit](WarlockCombatKit/) — in-combat cast map, rotation helper, proc alerts and mouseover casting for warlocks (`wck-v` releases).
 - [TackleBox](TackleBox/) — fishing companion: where to fish, best spots, learned pools pinned on your map, quest fish, catch log, one-button fishing camp and a click-to-use fishing bar (`tb-v` releases).
 - [BusinessCard](BusinessCard/) — remembers who advertised professions, summons and portals, and swaps cards and status with other users (`bcard-v` releases).
+- [RogueUtilityKit](RogueUtilityKit/) — poison coats per hand, a kit check that stays hidden until something is missing, Thistle Tea, Poisons window and lockbox buttons for rogues (`ruk-v` releases).
 
 ## Install
 

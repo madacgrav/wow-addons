@@ -106,3 +106,41 @@ function RUK.ToggleSettings()
   if not win then Build() end
   win:SetShown(not win:IsShown())
 end
+
+-- minimap button (copied from WarlockUtilityKit/Settings.lua): click opens settings, drag moves it around the minimap
+table.insert(RUK.inits, function()
+  local b = CreateFrame("Button", "RUKMinimapButton", Minimap)
+  b:SetSize(31, 31); b:SetFrameStrata("MEDIUM"); b:SetFrameLevel(8)
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  local icon = b:CreateTexture(nil, "BACKGROUND")
+  icon:SetSize(20, 20); icon:SetPoint("CENTER", 0, 1); icon:SetTexture("Interface\\Icons\\Ability_Rogue_DualWeild")
+  local border = b:CreateTexture(nil, "OVERLAY")
+  border:SetSize(53, 53); border:SetPoint("TOPLEFT"); border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+  local function Place()
+    local a, r = math.rad(RUK.db.minimapAngle), Minimap:GetWidth() / 2 + 8
+    b:ClearAllPoints(); b:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+  end
+  Place()
+
+  b:RegisterForDrag("LeftButton")
+  b:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+      local mx, my = Minimap:GetCenter()
+      local px, py = GetCursorPosition()
+      local s = Minimap:GetEffectiveScale()
+      RUK.db.minimapAngle = math.deg(math.atan2(py / s - my, px / s - mx))
+      Place()
+    end)
+  end)
+  b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b:SetScript("OnClick", function() RUK.ToggleSettings() end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Rogue Utility Kit")
+    GameTooltip:AddLine("Click: settings   Drag: move", 1, 1, 1)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", GameTooltip_Hide)
+end)

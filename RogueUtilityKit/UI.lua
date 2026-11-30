@@ -1,6 +1,14 @@
 local ADDON, RUK = ...
 -- ring frame (core badge + text lines) and the plain coat alert; helpers copied from WarlockUtilityKit/UI.lua
 
+-- key binding labels for Bindings.xml (CLICK bindings onto the secure orbit buttons)
+BINDING_HEADER_RUK = "Rogue Utility Kit"
+_G["BINDING_NAME_CLICK RUKCoat_mh:LeftButton"] = "Coat main hand"
+_G["BINDING_NAME_CLICK RUKCoat_oh:LeftButton"] = "Coat off hand"
+_G["BINDING_NAME_CLICK RUKLockbox:LeftButton"] = "Pick lockbox"
+_G["BINDING_NAME_CLICK RUKTea:LeftButton"] = "Thistle Tea"
+_G["BINDING_NAME_CLICK RUKPoisons:LeftButton"] = "Open Poisons"
+
 -- rogue window theme: near-black body, gold edge + accents, dark gold title bar (copied from WarlockUtilityKit/UI.lua)
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 RUK.THEME = {

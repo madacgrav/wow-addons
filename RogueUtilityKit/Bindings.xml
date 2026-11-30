@@ -1,0 +1,7 @@
+<Bindings>
+  <Binding name="CLICK RUKCoat_mh:LeftButton" header="RUK" category="ADDONS"/>
+  <Binding name="CLICK RUKCoat_oh:LeftButton" category="ADDONS"/>
+  <Binding name="CLICK RUKLockbox:LeftButton" category="ADDONS"/>
+  <Binding name="CLICK RUKTea:LeftButton" category="ADDONS"/>
+  <Binding name="CLICK RUKPoisons:LeftButton" category="ADDONS"/>
+</Bindings>
