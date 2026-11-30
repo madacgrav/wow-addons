@@ -871,12 +871,13 @@ eq(RUK.RingVisible(0, false, false, true, true), true, "combat keeps shown")
   - Settings gained a "Reset position" button.
 
 #### Manual
-- [ ] Fully kitted: the ring is hidden. Hold Alt: it appears. Release Alt: it hides.
-- [ ] Bank your Flash Powder until under 2: the ring appears, the core shows `1`, and the tooltip lists the failing line in red.
-- [ ] While hidden, click where a button would be: nothing happens.
-- [ ] Ring visible, enter combat: it stays put and visible. Ring hidden, enter combat: it stays hidden, and the coat alert still pulses if a coat drops.
-- [ ] Tea button uses Thistle Tea. Poisons button opens the Poisons window.
-- [ ] `/ruk always` keeps the ring visible.
+- [x] Fully kitted: the ring is hidden. Hold Alt: it appears. Release Alt: it hides.
+- [x] Bank your Flash Powder until under 2: the ring appears, the core shows `1`, and the tooltip lists the failing line in red.
+- [x] While hidden, click where a button would be: nothing happens.
+- [x] Ring visible, enter combat: it stays put and visible. Ring hidden, enter combat: it stays hidden, and the coat alert still pulses if a coat drops.
+- [x] Tea button uses Thistle Tea. Poisons button opens the Poisons window.
+- [x] `/ruk always` keeps the ring visible.
+  (User confirmed "Works", 2026-11-29.)
 
 ---
 
@@ -992,9 +993,14 @@ eq(RUK.PickMacro("macro", nil), nil, "pick none")
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script shows no errors.
-- [ ] Deploy succeeds.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script shows no errors.
+- [x] Deploy succeeds.
+- Implementation notes:
+  - **`ReadSkill`** uses the probe-confirmed `rank` / `maxRank` fields from `C_SkillInfo` (`GetSkillLineInfoByID(633)`, then a scan matching `skillID == 633`), not the classic globals.
+  - **`BagBoxes`** only counts boxes whose tooltip still has the `LOCKED` line (probe R7), so boxes that are already picked are skipped.
+  - **Rescan after casts.** A picked box doesn't change bag counts, so `UNIT_SPELLCAST_SUCCEEDED` (player, out of combat) triggers a refresh.
+  - **Practice Lock 6712** is added at skill 1.
 
 #### Manual
 - [ ] Line 2 shows `Lockpicking N/M`.

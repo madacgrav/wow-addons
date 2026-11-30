@@ -127,6 +127,66 @@ function RUK.UpdateCoats()
 end
 table.insert(RUK.refreshers, RUK.UpdateCoats)
 
+-- Lockpicking skill: probe R5 — C_SkillInfo tables with rank / maxRank (skill line 633)
+function RUK.ReadSkill()
+  local CS = C_SkillInfo or {}
+  local function fromInfo(i)
+    if type(i) ~= "table" then return nil end
+    local lv, mx = i.rank, i.maxRank
+    if lv and mx and not RUK.Secret(lv) and not RUK.Secret(mx) then return { level = lv, max = mx } end
+  end
+  if CS.GetSkillLineInfoByID then
+    local ok, i = pcall(CS.GetSkillLineInfoByID, RUK.CONST.lockSkillLine)
+    local s = ok and fromInfo(i)
+    if s then return s end
+  end
+  local num, info = CS.GetNumSkillLines, CS.GetSkillLineInfo
+  if num and info then
+    for i = 1, num() or 0 do
+      local ok, t = pcall(info, i)
+      if ok and type(t) == "table" and t.skillID == RUK.CONST.lockSkillLine then return fromInfo(t) end
+    end
+  end
+end
+
+-- locked boxes in bags: a known lockbox ID whose tooltip still reads Locked (probe R7: the line goes once picked)
+local LOCKED_TEXT = _G.LOCKED or "Locked"
+local function IsLocked(bag, slot)
+  local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(bag, slot)
+  if not (tip and tip.lines) then return true end -- can't tell: assume locked
+  for _, l in ipairs(tip.lines) do
+    if l.leftText == LOCKED_TEXT and not RUK.Secret(l.leftText) then return true end
+  end
+  return false
+end
+function RUK.BagBoxes()
+  local out = {}
+  for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+      local id = C_Container.GetContainerItemID(bag, slot)
+      if id and RUK.DATA.lockboxes[id] and IsLocked(bag, slot) then out[#out + 1] = { id = id, bag = bag, slot = slot } end
+    end
+  end
+  return out
+end
+
+function RUK.UpdateLock()
+  RUK.skill = RUK.ReadSkill()
+  local pick, nextReq = RUK.PickBox(RUK.BagBoxes(), RUK.DATA.lockboxes, RUK.skill and RUK.skill.level or 0)
+  RUK.pick = pick
+  RUK.ring.line2:SetText(RUK.LockText(RUK.skill, nextReq))
+  local b = RUK.ring.icons.Lockbox
+  b.icon:SetTexture(pick and C_Item.GetItemIconByID(pick.id) or "Interface\\Icons\\INV_Misc_Lockbox_1")
+  b.icon:SetDesaturated(not pick)
+  if not InCombatLockdown() then b:SetAttribute("macrotext", RUK.PickMacro(RUK.CONST.pickForm, pick)) end
+end
+table.insert(RUK.refreshers, RUK.UpdateLock)
+RUK.On("SKILL_LINES_CHANGED", RUK.Refresh)
+-- a picked box keeps its item ID (bag counts don't change), so re-scan after our own casts, out of combat only
+RUK.On("UNIT_SPELLCAST_SUCCEEDED", function(u)
+  if u == "player" and not InCombatLockdown() then C_Timer.After(0.5, RUK.Refresh) end
+end)
+
 RUK.On("UNIT_INVENTORY_CHANGED", function(u) if u == "player" then RUK.Refresh() end end)
 RUK.On("WEAPON_ENCHANT_CHANGED", RUK.Refresh)
 -- bags: refresh only when a tracked count changed (not on every bag event, e.g. auction or loot spam)

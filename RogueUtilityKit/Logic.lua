@@ -126,3 +126,32 @@ function RUK.RingVisible(fails, peek, always, inCombat, wasShown)
   if inCombat then return wasShown end
   return always or peek or fails > 0
 end
+
+-- items = { {id, bag, slot}, ... } (locked boxes only); returns the lowest-requirement box the skill opens,
+-- and the lowest requirement above the skill
+function RUK.PickBox(items, boxes, skill)
+  local pick, nextReq
+  for _, it in ipairs(items) do
+    local req = boxes[it.id]
+    if req then
+      if req <= skill then
+        if not pick or req < boxes[pick.id] then pick = it end
+      elseif not nextReq or req < nextReq then nextReq = req end
+    end
+  end
+  return pick, nextReq
+end
+
+function RUK.LockText(skill, nextReq)
+  if not skill then return "" end
+  local s = "Lockpicking " .. skill.level .. "/" .. skill.max
+  if nextReq then s = s .. " · next box needs " .. nextReq end
+  return s
+end
+
+-- probe R6: the macro form picks a bag box; "cast" leaves the click on the box to the player
+function RUK.PickMacro(form, item)
+  if not item then return nil end
+  if form == "macro" then return "/cast Pick Lock\n/use " .. item.bag .. " " .. item.slot end
+  return "/cast Pick Lock"
+end

@@ -45,3 +45,13 @@ RUK.DATA.kit = { flash = 5140, blinding = 5530, fadeleaf = 3818, tools = 5060, t
 -- Blind needs Blinding Powder, Pick Lock needs Thieves' Tools. Classic spell IDs.
 RUK.DATA.kitSpells = { flash = { 1856, 1857 }, blinding = { 2094 }, tools = { 1804 } }
 RUK.DATA.extraTracked = { 5140, 5530, 3818, 5060, 7676 }
+
+-- third-party: GogoLoot lockbox table (MIT), cross-checked against ConquestCapped's Forever lockpicking guide.
+-- These are Classic values (the Forever database shows placeholders): check each against an in-game tooltip.
+RUK.DATA.lockboxes = {
+  [4632] = 1, [4633] = 25, [4634] = 70, [4636] = 125, [4637] = 175, [4638] = 225, [5758] = 225, [5759] = 225, [5760] = 225,
+  [16882] = 1, [16883] = 70, [16884] = 175, [16885] = 250,
+  [6354] = 1, [6355] = 70, [13875] = 175, [13918] = 250, [12033] = 275,
+  [6712] = 1, -- Practice Lock: seen in game (probe R6)
+}
+for id in pairs(RUK.DATA.lockboxes) do RUK.DATA.extraTracked[#RUK.DATA.extraTracked + 1] = id end

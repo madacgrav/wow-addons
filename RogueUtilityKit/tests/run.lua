@@ -93,4 +93,21 @@ eq(RUK.RingVisible(0, false, true, false, false), true, "always")
 eq(RUK.RingVisible(3, false, false, true, false), false, "combat keeps hidden")
 eq(RUK.RingVisible(0, false, false, true, true), true, "combat keeps shown")
 
+-- Phase 5
+local B = RUK.DATA.lockboxes
+local items = { { id = 4638, bag = 0, slot = 1 }, { id = 4634, bag = 1, slot = 2 }, { id = 16885, bag = 2, slot = 3 } }
+local pk, nx = RUK.PickBox(items, B, 200); eq(pk.id, 4634, "pick lowest openable"); eq(nx, 225, "next req")
+pk, nx = RUK.PickBox(items, B, 10); eq(pk, nil, "none openable"); eq(nx, 70, "next req low")
+pk, nx = RUK.PickBox({}, B, 300); eq(pk, nil, "empty bags"); eq(nx, nil, "no next")
+pk = RUK.PickBox({ { id = 6712, bag = 0, slot = 3 } }, B, 135); eq(pk.slot, 3, "practice lock")
+eq(RUK.LockText({ level = 212, max = 250 }, 225), "Lockpicking 212/250 · next box needs 225", "lock text")
+eq(RUK.LockText({ level = 135, max = 135 }, nil), "Lockpicking 135/135", "lock text no next")
+eq(RUK.LockText(nil), "", "lock text no skill")
+eq(RUK.PickMacro("macro", { bag = 1, slot = 2 }), "/cast Pick Lock\n/use 1 2", "pick macro")
+eq(RUK.PickMacro("cast", { bag = 1, slot = 2 }), "/cast Pick Lock", "pick cast")
+eq(RUK.PickMacro("macro", nil), nil, "pick none")
+local lockTracked = false
+for _, id in ipairs(RUK.DATA.extraTracked) do if id == 6712 then lockTracked = true end end
+eq(lockTracked, true, "lockboxes are tracked for bag refresh")
+
 print("all tests passed")

@@ -306,6 +306,15 @@ table.insert(RUK.inits, function()
   fl.icon:SetTexture(C_Item.GetItemIconByID(K.flash) or "Interface\\Icons\\INV_Misc_Powder_Purple")
   RUK.AttachTooltip(fl, function() GameTooltip:SetItemByID(K.flash) end)
 
+  local lb = RUK.OrbitButton("Lockbox", true)
+  lb:SetAttribute("type", "macro")
+  RUK.AttachTooltip(lb, function()
+    local box = RUK.pick
+    if box then GameTooltip:SetBagItem(box.bag, box.slot) else GameTooltip:AddLine("No lockbox you can open") end
+    GameTooltip:AddLine("Click: Pick Lock", 0.4, 1, 0.4)
+    if RUK.CONST.pickForm == "cast" then GameTooltip:AddLine("then click the box in your bags", 0.7, 0.7, 0.7) end
+  end)
+
   table.insert(RUK.refreshers, RUK.UpdateKit)
   RUK.On("MODIFIER_STATE_CHANGED", RUK.ApplyVisibility)
 end)
