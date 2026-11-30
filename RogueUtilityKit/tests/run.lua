@@ -1,0 +1,113 @@
+local dir = ((arg and arg[0]) or ""):match("^(.*)[/\\]tests[/\\][^/\\]*$") or "."
+local RUK = {}
+assert(loadfile(dir .. "/Data.lua"))("RogueUtilityKit", RUK)
+assert(loadfile(dir .. "/Logic.lua"))("RogueUtilityKit", RUK)
+
+local function eq(got, want, label)
+  if got ~= want then error(label .. ": expected " .. tostring(want) .. ", got " .. tostring(got), 2) end
+end
+
+-- Phase 1
+local t = RUK.MergeDefaults(nil, { a = 1, f = { b = 2 } }); eq(t.a, 1, "defaults scalar"); eq(t.f.b, 2, "defaults nested")
+t = RUK.MergeDefaults({ a = 5 }, { a = 1 }); eq(t.a, 5, "defaults keep saved")
+eq(RUK.CONST.lockSkillLine, 633, "skill line const")
+
+-- Phase 2
+local o = { warnMin = 5, warnCharges = 10 }
+eq(RUK.CoatStatus(nil, o), "skip", "no coat")
+eq(RUK.CoatStatus({ weapon = false, has = true }, o), "skip", "shield")
+eq(RUK.CoatStatus({ weapon = true, has = true }, { warnMin = 5, warnCharges = 10, ignore = true }), "skip", "ignored")
+eq(RUK.CoatStatus({ weapon = true }, o), "unknown", "unread")
+eq(RUK.CoatStatus({ weapon = true, has = false }, o), "none", "uncoated")
+eq(RUK.CoatStatus({ weapon = true, has = true, msLeft = 200000, charges = 50 }, o), "low", "time low")
+eq(RUK.CoatStatus({ weapon = true, has = true, msLeft = 1e6, charges = 4 }, o), "low", "charges low")
+eq(RUK.CoatStatus({ weapon = true, has = true, msLeft = 1775894, charges = 0 }, o), "ok", "crippling: 0 charges = time only")
+eq(RUK.CoatStatus({ weapon = true, has = true, msLeft = 1e6 }, o), "ok", "nil charges = time only")
+eq(RUK.CoatStatus({ weapon = true, has = true, msLeft = 60000, charges = 0, stone = true }, o), "stone", "stone never warns")
+eq(RUK.InGrace(10, 8, 5), true, "in grace"); eq(RUK.InGrace(20, 8, 5), false, "after grace"); eq(RUK.InGrace(1, nil, 5), false, "no PEW")
+local seed = RUK.DATA.enchantSeed
+eq(RUK.EnchantItem(323, {}, seed), 6947, "seed instant")
+eq(RUK.EnchantItem(323, { [323] = 8928 }, seed), 8928, "learned overrides seed")
+eq(RUK.EnchantItem(nil, {}, seed), nil, "no id")
+eq(RUK.DATA.stoneItem[RUK.EnchantItem(40, {}, seed)], true, "enchant 40 is a stone")
+eq(RUK.CoatName({ enchantID = 323 }, {}, seed, RUK.DATA.itemName), "Instant I", "seed name")
+eq(RUK.CoatName({ enchantID = 9 }, {}, seed, RUK.DATA.itemName), "Coated", "unknown name")
+eq(RUK.CoatPart("MH", { charges = 43, msLeft = 232967 }, "low", "Instant I"), "MH Instant I 43", "part charges")
+eq(RUK.CoatPart("OH", { charges = 0, msLeft = 1775894 }, "ok", "Crippling I"), "OH Crippling I 29m", "part time")
+eq(RUK.CoatPart("MH", { charges = 0, msLeft = 1789829 }, "stone", "Rough Sharpening"), "MH Rough Sharpening 29m", "part stone")
+eq(RUK.CoatPart("OH", nil, "skip", "x"), nil, "part skip")
+eq(RUK.CoatPart("MH", {}, "unknown", "x"), "MH ...", "part unknown")
+eq(RUK.CoatText({ "MH Instant I 43", nil }), "MH Instant I 43", "text skip nil")
+eq(RUK.CoatText({ "MH a", "OH b" }), "MH a · OH b", "text join")
+eq(RUK.CoatAlert("ok", "none"), "OH no poison", "alert oh none")
+eq(RUK.CoatAlert("low", "none"), "MH poison low", "alert mh first")
+eq(RUK.CoatAlert("stone", "skip"), nil, "alert quiet")
+
+eq(RUK.Coatable(2, 15), true, "dagger coatable")
+eq(RUK.Coatable(2, 20), false, "fishing pole not coatable")
+eq(RUK.Coatable(4, 6), false, "shield not coatable")
+
+-- Phase 3
+local PI = RUK.DATA.poisons.instant
+eq(RUK.BestRank(PI, { [6947] = 3, [8928] = 1 }), 8928, "best rank top")
+eq(RUK.BestRank(PI, { [6947] = 3 }), 6947, "best rank low")
+eq(RUK.BestRank(PI, {}), nil, "best rank none")
+eq(RUK.BestRank(nil, {}), nil, "best rank no family")
+eq(RUK.CoatMacro(8928, 17), "/use item:8928\n/use 17", "coat macro")
+eq(RUK.CoatMacro(nil, 16), nil, "coat macro nil")
+local m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 1 }, 2, 12); eq(m[2], 8928, "learn in window")
+m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 1 }, 2, 14); eq(m[2], nil, "learn out of window")
+m = RUK.LearnEnchant({}, { item = 8928, t = 10, prevID = 2 }, 2, 11); eq(m[2], nil, "learn unchanged id")
+m = RUK.LearnEnchant({ [2] = 1 }, { item = 8928, t = 10, prevID = 1 }, 2, 11); eq(m[2], 8928, "learn overwrite")
+m = RUK.LearnEnchant({}, nil, 2, 11); eq(m[2], nil, "learn no pending")
+local rx, ry = RUK.RingPoint(1, 4, 10, 0); eq(math.floor(ry + 0.5), 10, "ring top"); eq(math.floor(rx + 0.5), 0, "ring top x")
+rx = RUK.RingPoint(2, 4, 10, 0); eq(math.floor(rx + 0.5), 10, "ring right")
+
+-- Phase 4
+local K = RUK.DATA.kit
+local function KS(counts, extra)
+  local s = { status = { mh = "ok", oh = "ok" }, counts = counts, pref = { mh = { family = "instant" }, oh = { family = "crippling" } }, teaSeen = false }
+  for k, v in pairs(extra or {}) do s[k] = v end
+  return s
+end
+local ALL = { flash = true, blinding = true, tools = true }
+local O = { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons, known = ALL }
+local full = { [6947] = 2, [3775] = 2, [K.flash] = 2, [K.blinding] = 1, [K.tools] = 1 }
+local _, f = RUK.KitCheck(KS(full), O); eq(f, 0, "kit full")
+_, f = RUK.KitCheck(KS({ [3775] = 2, [K.flash] = 2, [K.blinding] = 1, [K.tools] = 1 }), O); eq(f, 1, "kit missing mh spare")
+local kl = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2, [K.flash] = 2, [K.fadeleaf] = 3, [K.tools] = 1 }), O)
+local hint; for _, e in ipairs(kl) do if e.key == "blinding" then hint = e.text end end
+eq(hint:find("Fadeleaf") ~= nil, true, "fadeleaf hint")
+_, f = RUK.KitCheck(KS(full, { teaSeen = true }), O); eq(f, 1, "tea nag after seen")
+_, f = RUK.KitCheck(KS(full, { status = { mh = "low", oh = "skip" } }), O); eq(f, 1, "low coat + skip oh")
+_, f = RUK.KitCheck(KS(full, { status = { mh = "stone", oh = "unknown" } }), O); eq(f, 0, "stone is not a kit failure")
+_, f = RUK.KitCheck(KS(full, { skill = { level = 100, max = 300 } }), O); eq(f, 0, "skill is info only")
+-- level 27: no Blind yet, so no Blinding Powder line
+local lvl27 = { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons, known = { flash = true, tools = true } }
+_, f = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2, [K.flash] = 10, [K.tools] = 1 }), lvl27); eq(f, 0, "unknown Blind not checked")
+_, f = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2 }), { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons }); eq(f, 0, "no spells known: only coats")
+eq(RUK.RingVisible(0, false, false, false, true), false, "hide when kitted")
+eq(RUK.RingVisible(1, false, false, false, false), true, "show on fail")
+eq(RUK.RingVisible(0, true, false, false, false), true, "peek")
+eq(RUK.RingVisible(0, false, true, false, false), true, "always")
+eq(RUK.RingVisible(3, false, false, true, false), false, "combat keeps hidden")
+eq(RUK.RingVisible(0, false, false, true, true), true, "combat keeps shown")
+
+-- Phase 5
+local B = RUK.DATA.lockboxes
+local items = { { id = 4638, bag = 0, slot = 1 }, { id = 4634, bag = 1, slot = 2 }, { id = 16885, bag = 2, slot = 3 } }
+local pk, nx = RUK.PickBox(items, B, 200); eq(pk.id, 4634, "pick lowest openable"); eq(nx, 225, "next req")
+pk, nx = RUK.PickBox(items, B, 10); eq(pk, nil, "none openable"); eq(nx, 70, "next req low")
+pk, nx = RUK.PickBox({}, B, 300); eq(pk, nil, "empty bags"); eq(nx, nil, "no next")
+pk = RUK.PickBox({ { id = 6712, bag = 0, slot = 3 } }, B, 135); eq(pk.slot, 3, "practice lock")
+eq(RUK.LockText({ level = 212, max = 250 }, 225), "Lockpicking 212/250 · next box needs 225", "lock text")
+eq(RUK.LockText({ level = 135, max = 135 }, nil), "Lockpicking 135/135", "lock text no next")
+eq(RUK.LockText(nil), "", "lock text no skill")
+eq(RUK.PickMacro("macro", { bag = 1, slot = 2 }), "/cast Pick Lock\n/use 1 2", "pick macro")
+eq(RUK.PickMacro("cast", { bag = 1, slot = 2 }), "/cast Pick Lock", "pick cast")
+eq(RUK.PickMacro("macro", nil), nil, "pick none")
+local lockTracked = false
+for _, id in ipairs(RUK.DATA.extraTracked) do if id == 6712 then lockTracked = true end end
+eq(lockTracked, true, "lockboxes are tracked for bag refresh")
+
+print("all tests passed")
