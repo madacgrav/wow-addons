@@ -673,12 +673,13 @@ local x, y = RUK.RingPoint(1, 4, 10, 0); eq(math.floor(y + 0.5), 10, "ring top")
   - A bare `/ruk` opens Settings.
 
 #### Manual
-- [ ] `/ruk config` opens the window. Escape closes it.
-- [ ] Set MH to Instant and OH to Deadly. Left-click the MH button: the main hand is coated with the highest Instant rank you hold. Line 1 then names it, for example `MH Instant VI 250`.
-- [ ] Left-click OH: the off hand gets Deadly, and the name is learned.
-- [ ] Turn the stones option on, then right-click MH: a stone is applied to the main hand.
-- [ ] Click a coat button in combat: nothing breaks. Change the preference in combat: the button macro updates after combat.
-- [ ] Toggle "Don't warn" on OH: the OH alert stops.
+- [x] `/ruk config` opens the window. Escape closes it.
+- [x] Set MH to Instant and OH to Deadly. Left-click the MH button: the main hand is coated with the highest Instant rank you hold. Line 1 then names it, for example `MH Instant VI 250`. (Instant/Crippling at level 27.)
+- [x] Left-click OH: the off hand gets Deadly, and the name is learned.
+- [x] Turn the stones option on, then right-click MH: a stone is applied to the main hand.
+- [x] Click a coat button in combat: nothing breaks. Change the preference in combat: the button macro updates after combat.
+- [x] Toggle "Don't warn" on OH: the OH alert stops.
+  (User confirmed "all work", 2026-11-29.)
 
 ---
 
