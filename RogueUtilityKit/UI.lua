@@ -173,10 +173,32 @@ function RUK.AttachTooltip(b, fill)
   b:SetScript("OnLeave", GameTooltip_Hide)
 end
 
+-- circular texture centred on the core (portrait mask cuts it round); same trick as WarlockUtilityKit/UI.lua
+local function Disc(f, layer, sub, d)
+  local t = f:CreateTexture(nil, layer, nil, sub)
+  t:SetPoint("CENTER", 0, 15); t:SetSize(d, d)
+  local m = f:CreateMaskTexture(); m:SetAllPoints(t)
+  m:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  t:AddMaskTexture(m)
+  return t
+end
+
+-- rim colour: venom green when kitted, orange while a kit check fails
+RUK.RIM = { ok = { 0.35, 0.85, 0.25, 0.6 }, fail = { 1, 0.55, 0.15, 0.7 } }
+
 table.insert(RUK.inits, function()
   local size = 2 * (R + BTN / 2) + 8
   local f = CreateFrame("Frame", "RUKRing", UIParent)
   f:SetSize(size, size + 30)
+  -- poison circle behind the buttons: green rim, dark venom disc, a slow green swirl
+  local d = 2 * R + BTN + 8
+  f.rim = Disc(f, "BACKGROUND", 0, d + 6); f.rim:SetColorTexture(unpack(RUK.RIM.ok))
+  f.disc = Disc(f, "BACKGROUND", 1, d); f.disc:SetColorTexture(0.02, 0.05, 0.02, 0.8)
+  f.swirl = Disc(f, "BORDER", 0, d - 6); f.swirl:SetTexture("Interface\\Icons\\Spell_Nature_NullifyPoison_02")
+  f.swirl:SetBlendMode("ADD"); f.swirl:SetAlpha(0.3)
+  local turn = f.swirl:CreateAnimationGroup(); turn:SetLooping("REPEAT")
+  local rot = turn:CreateAnimation("Rotation"); rot:SetDegrees(-360); rot:SetDuration(120)
+  turn:Play()
   f.core = CreateFrame("Button", "RUKCore", f) -- plain button: tooltip and drag only
   f.core:SetSize(CORE, CORE); f.core:SetPoint("CENTER", 0, 15); f.core:SetFrameLevel(f:GetFrameLevel() + 3)
   f.core.icon = f.core:CreateTexture(nil, "ARTWORK"); f.core.icon:SetAllPoints()
@@ -290,6 +312,7 @@ function RUK.UpdateKit()
   elseif fails == 0 then core.count:SetText(""); core.icon:SetVertexColor(0.5, 1, 0.5)
   else core.count:SetText(fails); core.icon:SetVertexColor(1, 0.6, 0.2) end
   RUK.SetAlert(core, not grace and fails > 0)
+  RUK.ring.rim:SetColorTexture(unpack((not grace and fails > 0) and RUK.RIM.fail or RUK.RIM.ok))
   local icons, K = RUK.ring.icons, RUK.DATA.kit
   local tea, flash = counts[K.tea] or 0, counts[K.flash] or 0
   icons.Tea.count:SetText(tea); icons.Tea.icon:SetDesaturated(tea == 0)

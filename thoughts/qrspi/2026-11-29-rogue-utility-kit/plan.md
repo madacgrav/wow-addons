@@ -1108,7 +1108,8 @@ Versions match `## Version` in `RogueUtilityKit.toc`; each version is published 
 - [x] Deploy succeeds.
 
 #### Manual
-- [ ] Esc > Options > Keybindings > AddOns shows the "Rogue Utility Kit" header with 5 bindings. Bind the MH coat to a key, press it, and the main hand is coated.
-- [ ] The minimap button opens settings and can be dragged.
+- [x] Esc > Options > Keybindings > AddOns shows the "Rogue Utility Kit" header with 5 bindings. Bind the MH coat to a key, press it, and the main hand is coated.
+- [x] The minimap button opens settings and can be dragged.
+  (User confirmed "all work", 2026-11-29. Follow-up request: a poison-themed disc behind the ring, added as green rim + dark disc + turning poison swirl, with an orange rim while a kit check fails.)
 - [ ] After the PR merges to `main`, the GitHub Actions "Package Rogue Utility Kit" job is green and release `ruk-v0.1.0` has the zip.
 - [ ] The docs site lists Rogue Utility Kit with version 0.1.0.
