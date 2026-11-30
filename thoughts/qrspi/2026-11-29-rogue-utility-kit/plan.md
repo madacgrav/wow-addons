@@ -265,7 +265,7 @@ If lint flags other missing Forever globals that the code really uses, add them 
 - [x] robocopy deploy exits with a code from 0 to 7. Run it from PowerShell: Git Bash rewrites `/MIR` into a path.
 
 #### Manual (user, in game)
-- [ ] Non-rogue alt: `/ruk` prints "rogues only" and no Lua errors appear.
+- [x] Non-rogue alt: `/ruk` prints "rogues only" and no Lua errors appear. (Shaman alt, with the Phase 2 build.)
 - [x] Rogue, with both weapons poisoned: `/ruk probe` prints `ench global …`, `skill.*` or `skill scan`, and `item <id>` lines with tooltip lines.
 - [x] `/ruk probe combat`, then attack a mob: the `ench combat …` line prints, showing `SECRET` or values. (Base probe run in combat: values readable.)
 - [x] Apply a sharpening stone on top of a poison, then `/ruk probe` (R2). (One enchant per hand; the most recent coat is reported.)
