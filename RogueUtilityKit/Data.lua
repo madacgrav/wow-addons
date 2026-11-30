@@ -38,3 +38,10 @@ for _, ranks in pairs(RUK.DATA.poisons) do for _, r in ipairs(ranks) do RUK.DATA
 for _, ranks in pairs(RUK.DATA.stones) do
   for _, r in ipairs(ranks) do RUK.DATA.itemName[r[1]] = r[2]; RUK.DATA.stoneItem[r[1]] = true end
 end
+
+-- kit items. Probe R9 confirmed flash 5140, tools 5060, tea 7676; blinding 5530 and fadeleaf 3818 are Classic IDs, unconfirmed.
+RUK.DATA.kit = { flash = 5140, blinding = 5530, fadeleaf = 3818, tools = 5060, tea = 7676 }
+-- a kit line is only checked once its spell is known (any rank): Vanish needs Flash Powder,
+-- Blind needs Blinding Powder, Pick Lock needs Thieves' Tools. Classic spell IDs.
+RUK.DATA.kitSpells = { flash = { 1856, 1857 }, blinding = { 2094 }, tools = { 1804 } }
+RUK.DATA.extraTracked = { 5140, 5530, 3818, 5060, 7676 }

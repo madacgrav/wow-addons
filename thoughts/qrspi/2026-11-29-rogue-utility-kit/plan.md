@@ -861,9 +861,14 @@ eq(RUK.RingVisible(0, false, false, true, true), true, "combat keeps shown")
 
 ### Verification
 #### Automated
-- [ ] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
-- [ ] The lint script shows no errors.
-- [ ] Deploy succeeds.
+- [x] `lua RogueUtilityKit/tests/run.lua` prints `all tests passed`.
+- [x] The lint script shows no errors.
+- [x] Deploy succeeds.
+- Implementation notes:
+  - **Kit lines are gated on the spell being known.** Flash Powder needs Vanish (1856/1857), Blinding Powder needs Blind (2094), Thieves' Tools needs Pick Lock (1804). The check uses `C_SpellBook.IsSpellKnown`, falling back to `IsPlayerSpell`. Without the gate, a level-27 rogue with no Blind would never see the ring hide.
+  - **A "stone" coat status is not a kit failure**, matching the alert.
+  - The `wasShown` combat handler was dropped: `ApplyVisibility` simply does nothing in combat.
+  - Settings gained a "Reset position" button.
 
 #### Manual
 - [ ] Fully kitted: the ring is hidden. Hold Alt: it appears. Release Alt: it hides.

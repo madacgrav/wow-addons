@@ -16,8 +16,8 @@ end)
 
 -- version 1. Bump + migrate here on schema change.
 local DEFAULTS = { version = 1, locked = false, shown = true, frames = {}, lastProbe = {}, minimapAngle = 160,
-  warnMin = 5, warnCharges = 10, sound = false }
-local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false }, stoneOn = false,
+  warnMin = 5, warnCharges = 10, sound = false, spare = 2, flash = 2, blinding = 1, always = false, peek = "alt" }
+local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false }, stoneOn = false, teaSeen = false,
   pref = { mh = { family = "instant", stone = "sharpening" }, oh = { family = "crippling", stone = "sharpening" } } }
 
 RUK.On("ADDON_LOADED", function(name)
@@ -62,5 +62,17 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   elseif cmd == "ignore" then
     if rest == "mh" or rest == "oh" then RUK.char.ignore[rest] = not RUK.char.ignore[rest]; RUK.Refresh() end
   elseif cmd == "stones" then RUK.char.stoneOn = not RUK.char.stoneOn; RUK.Refresh()
-  else RUK.Print("/ruk config||family||stone||ignore||stones||probe") end -- || prints one pipe
+  elseif cmd == "set" then -- args are lowercased, so keys match in lowercase
+    local k, n = (rest or ""):match("^(%a+)%s+(%d+)$")
+    local OK = { warnmin = "warnMin", warncharges = "warnCharges", spare = "spare", flash = "flash", blinding = "blinding" }
+    if OK[k] then RUK.db[OK[k]] = tonumber(n); RUK.Refresh()
+    else RUK.Print("/ruk set warnmin||warncharges||spare||flash||blinding <n>") end
+  elseif cmd == "always" then RUK.db.always = not RUK.db.always; RUK.Refresh()
+  elseif cmd == "peek" then
+    if rest == "alt" or rest == "ctrl" or rest == "shift" or rest == "none" then RUK.db.peek = rest end
+  elseif cmd == "lock" then RUK.db.locked = not RUK.db.locked
+  elseif cmd == "sound" then RUK.db.sound = not RUK.db.sound
+  elseif cmd == "reset" then
+    if InCombatLockdown() then RUK.Print("not in combat") else RUK.db.frames = {}; RUK.MakeMovable(RUK.ring, "ring", 0, -200) end
+  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||reset||probe") end -- || prints one pipe
 end

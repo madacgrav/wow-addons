@@ -84,3 +84,45 @@ function RUK.LearnEnchant(map, pending, newID, now)
   if pending and newID and newID ~= pending.prevID and now - pending.t <= 3 then map[newID] = pending.item end
   return map
 end
+
+-- state = { status = {mh=, oh=}, counts, pref = {mh={family}, oh={family}}, teaSeen, skill = {level,max}|nil }
+-- opts = { spare, flash, blinding, kit, poisons, known = { flash, blinding, tools } }
+-- returns list of { key, ok, text } and the failure count
+function RUK.KitCheck(s, o)
+  local out, fails = {}, 0
+  local function add(key, ok, text)
+    out[#out + 1] = { key = key, ok = ok, text = text }
+    if not ok then fails = fails + 1 end
+  end
+  local function count(ranks)
+    local n = 0
+    for _, r in ipairs(ranks or {}) do n = n + (s.counts[r[1]] or 0) end
+    return n
+  end
+  local c, k, known = s.counts, o.kit, o.known or {}
+  for _, h in ipairs({ "mh", "oh" }) do
+    local st = s.status[h]
+    if st ~= "skip" and st ~= "unknown" then
+      -- a reported stone hides the poison read: never a failure (same rule as the coat alert)
+      add(h .. "coat", st == "ok" or st == "stone", (h == "mh" and "Main" or "Off") .. " hand coat: " .. st)
+      local n = count(o.poisons[s.pref[h].family])
+      add(h .. "spare", n >= o.spare, "Spare " .. s.pref[h].family .. ": " .. n .. "/" .. o.spare)
+    end
+  end
+  if known.flash then add("flash", (c[k.flash] or 0) >= o.flash, "Flash Powder: " .. (c[k.flash] or 0)) end
+  if known.blinding then
+    local bp = c[k.blinding] or 0
+    local hint = (bp < o.blinding and (c[k.fadeleaf] or 0) > 0) and " (craft from Fadeleaf)" or ""
+    add("blinding", bp >= o.blinding, "Blinding Powder: " .. bp .. hint)
+  end
+  if known.tools then add("tools", (c[k.tools] or 0) > 0, "Thieves' Tools") end
+  if s.teaSeen then add("tea", (c[k.tea] or 0) > 0, "Thistle Tea: " .. (c[k.tea] or 0)) end
+  if s.skill then add("skill", true, "Lockpicking " .. s.skill.level .. "/" .. s.skill.max) end -- info only
+  return out, fails
+end
+
+-- in combat the ring keeps its current shown state (secure children can't be shown or hidden)
+function RUK.RingVisible(fails, peek, always, inCombat, wasShown)
+  if inCombat then return wasShown end
+  return always or peek or fails > 0
+end

@@ -184,11 +184,7 @@ table.insert(RUK.inits, function()
   f.icons = {}
   RUK.ring = f
   RUK.MakeMovable(f, "ring", 0, -200)
-  RUK.AttachTooltip(f.core, function()
-    GameTooltip:AddLine("Rogue Utility Kit")
-    if f.line1:GetText() and f.line1:GetText() ~= "" then GameTooltip:AddLine(f.line1:GetText(), 1, 1, 1) end
-    GameTooltip:AddLine("Shift-drag: move", 0.7, 0.7, 0.7)
-  end)
+  RUK.AttachTooltip(f.core, function() RUK.KitTooltip() end)
 
   -- alert: plain frame on UIParent (not a ring child), so it can show and hide in combat
   local a = CreateFrame("Frame", "RUKAlert", UIParent)
@@ -237,3 +233,79 @@ function RUK.LayoutRing()
     b:ClearAllPoints(); b:SetPoint("CENTER", RUK.ring.core, "CENTER", x, y)
   end
 end
+
+-- kit tooltip on the core: every check, green ok / red failing
+function RUK.KitTooltip()
+  GameTooltip:AddLine("Rogue Utility Kit")
+  if RUK.ring.line1:GetText() and RUK.ring.line1:GetText() ~= "" then GameTooltip:AddLine(RUK.ring.line1:GetText(), 1, 1, 1) end
+  for _, e in ipairs(RUK.kit or {}) do
+    if e.ok then GameTooltip:AddLine(e.text, 0.4, 1, 0.4) else GameTooltip:AddLine(e.text, 1, 0.3, 0.3) end
+  end
+  GameTooltip:AddLine("Shift-drag: move   /ruk: settings", 0.7, 0.7, 0.7)
+end
+
+local MODS = { alt = IsAltKeyDown, ctrl = IsControlKeyDown, shift = IsShiftKeyDown }
+-- hidden until needed; out of combat only (the ring parents secure buttons). Hide() also stops mouse input.
+function RUK.ApplyVisibility()
+  if not RUK.ring or InCombatLockdown() then return end
+  local peekFn = MODS[RUK.db.peek]
+  local want = RUK.RingVisible(RUK.kitFails or 0, peekFn and peekFn() or false, RUK.db.always, false, RUK.ring:IsShown())
+  if want ~= RUK.ring:IsShown() then RUK.ring:SetShown(want) end
+end
+
+-- C_SpellBook.IsSpellKnown per the Forever index; IsPlayerSpell (used by WarlockCombatKit in game) as fallback
+local function Known(ids)
+  local f = (C_SpellBook and C_SpellBook.IsSpellKnown) or _G.IsPlayerSpell
+  if not f then return true end -- no API: check the line rather than hide it
+  for _, id in ipairs(ids) do
+    local ok, known = pcall(f, id)
+    if ok and known and not RUK.Secret(known) then return true end
+  end
+  return false
+end
+
+-- after the coat refresher (registered from an init, so it runs after Coats.lua's refresher)
+function RUK.UpdateKit()
+  local counts, coats = RUK.counts or {}, RUK.coats or {}
+  local grace = RUK.InGrace(GetTime(), RUK.enteredAt, RUK.CONST.graceSec)
+  local KS = RUK.DATA.kitSpells
+  local list, fails = RUK.KitCheck({
+    status = { mh = coats.mh and coats.mh[2] or "unknown", oh = coats.oh and coats.oh[2] or "unknown" },
+    counts = counts, pref = RUK.char.pref, teaSeen = RUK.char.teaSeen, skill = RUK.skill,
+  }, {
+    spare = RUK.db.spare, flash = RUK.db.flash, blinding = RUK.db.blinding, kit = RUK.DATA.kit, poisons = RUK.DATA.poisons,
+    known = { flash = Known(KS.flash), blinding = Known(KS.blinding), tools = Known(KS.tools) },
+  })
+  RUK.kit, RUK.kitFails = list, fails
+  local core = RUK.ring.core
+  if grace then core.count:SetText(""); core.icon:SetVertexColor(1, 1, 1)
+  elseif fails == 0 then core.count:SetText(""); core.icon:SetVertexColor(0.5, 1, 0.5)
+  else core.count:SetText(fails); core.icon:SetVertexColor(1, 0.6, 0.2) end
+  RUK.SetAlert(core, not grace and fails > 0)
+  local icons, K = RUK.ring.icons, RUK.DATA.kit
+  local tea, flash = counts[K.tea] or 0, counts[K.flash] or 0
+  icons.Tea.count:SetText(tea); icons.Tea.icon:SetDesaturated(tea == 0)
+  icons.Flash.count:SetText(flash); icons.Flash.icon:SetDesaturated(flash == 0)
+  RUK.ApplyVisibility()
+end
+
+table.insert(RUK.inits, function()
+  local K = RUK.DATA.kit
+  local tea = RUK.OrbitButton("Tea", true)
+  tea:SetAttribute("type", "item"); tea:SetAttribute("item", "item:" .. K.tea)
+  tea.icon:SetTexture(C_Item.GetItemIconByID(K.tea) or "Interface\\Icons\\INV_Drink_Milk_05")
+  RUK.AttachTooltip(tea, function() GameTooltip:SetItemByID(K.tea) end)
+
+  local p = RUK.OrbitButton("Poisons", true)
+  p.icon:SetTexture("Interface\\Icons\\Trade_BrewPoison")
+  if RUK.CONST.poisonsForm == "cast" then p:SetAttribute("type", "macro"); p:SetAttribute("macrotext", "/cast Poisons")
+  else p:SetScript("PostClick", function() C_TradeSkillUI.OpenTradeSkill(RUK.CONST.poisonsSkillLine) end) end
+  RUK.AttachTooltip(p, function() GameTooltip:AddLine("Open Poisons") end)
+
+  local fl = RUK.OrbitButton("Flash", false) -- count only, no action
+  fl.icon:SetTexture(C_Item.GetItemIconByID(K.flash) or "Interface\\Icons\\INV_Misc_Powder_Purple")
+  RUK.AttachTooltip(fl, function() GameTooltip:SetItemByID(K.flash) end)
+
+  table.insert(RUK.refreshers, RUK.UpdateKit)
+  RUK.On("MODIFIER_STATE_CHANGED", RUK.ApplyVisibility)
+end)

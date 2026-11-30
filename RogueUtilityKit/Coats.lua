@@ -79,6 +79,7 @@ end)
 local function UpdateCoatButtons()
   local counts = RUK.Counts(RUK.TrackedIDs())
   RUK.counts = counts
+  if (counts[RUK.DATA.kit.tea] or 0) > 0 then RUK.char.teaSeen = true end
   for hand, slot in pairs(SLOT) do
     local b, pref, h = RUK.ring.icons["Coat_" .. hand], RUK.char.pref[hand], RUK.coats[hand]
     local coat, status = h[1], h[2]
@@ -128,7 +129,16 @@ table.insert(RUK.refreshers, RUK.UpdateCoats)
 
 RUK.On("UNIT_INVENTORY_CHANGED", function(u) if u == "player" then RUK.Refresh() end end)
 RUK.On("WEAPON_ENCHANT_CHANGED", RUK.Refresh)
-RUK.On("BAG_UPDATE_DELAYED", RUK.Refresh)
+-- bags: refresh only when a tracked count changed (not on every bag event, e.g. auction or loot spam)
+local lastSig
+RUK.On("BAG_UPDATE_DELAYED", function()
+  if not RUK.active then return end
+  local ids = RUK.TrackedIDs()
+  local c, t = RUK.Counts(ids), {}
+  for i, id in ipairs(ids) do t[i] = c[id] or 0 end
+  local sig = table.concat(t, ",")
+  if sig ~= lastSig then lastSig = sig; RUK.Refresh() end
+end)
 
 -- backup poll: one read every 5s; full refresh only when state changed (minutes resolution)
 table.insert(RUK.inits, function()

@@ -63,4 +63,34 @@ m = RUK.LearnEnchant({}, nil, 2, 11); eq(m[2], nil, "learn no pending")
 local rx, ry = RUK.RingPoint(1, 4, 10, 0); eq(math.floor(ry + 0.5), 10, "ring top"); eq(math.floor(rx + 0.5), 0, "ring top x")
 rx = RUK.RingPoint(2, 4, 10, 0); eq(math.floor(rx + 0.5), 10, "ring right")
 
+-- Phase 4
+local K = RUK.DATA.kit
+local function KS(counts, extra)
+  local s = { status = { mh = "ok", oh = "ok" }, counts = counts, pref = { mh = { family = "instant" }, oh = { family = "crippling" } }, teaSeen = false }
+  for k, v in pairs(extra or {}) do s[k] = v end
+  return s
+end
+local ALL = { flash = true, blinding = true, tools = true }
+local O = { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons, known = ALL }
+local full = { [6947] = 2, [3775] = 2, [K.flash] = 2, [K.blinding] = 1, [K.tools] = 1 }
+local _, f = RUK.KitCheck(KS(full), O); eq(f, 0, "kit full")
+_, f = RUK.KitCheck(KS({ [3775] = 2, [K.flash] = 2, [K.blinding] = 1, [K.tools] = 1 }), O); eq(f, 1, "kit missing mh spare")
+local kl = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2, [K.flash] = 2, [K.fadeleaf] = 3, [K.tools] = 1 }), O)
+local hint; for _, e in ipairs(kl) do if e.key == "blinding" then hint = e.text end end
+eq(hint:find("Fadeleaf") ~= nil, true, "fadeleaf hint")
+_, f = RUK.KitCheck(KS(full, { teaSeen = true }), O); eq(f, 1, "tea nag after seen")
+_, f = RUK.KitCheck(KS(full, { status = { mh = "low", oh = "skip" } }), O); eq(f, 1, "low coat + skip oh")
+_, f = RUK.KitCheck(KS(full, { status = { mh = "stone", oh = "unknown" } }), O); eq(f, 0, "stone is not a kit failure")
+_, f = RUK.KitCheck(KS(full, { skill = { level = 100, max = 300 } }), O); eq(f, 0, "skill is info only")
+-- level 27: no Blind yet, so no Blinding Powder line
+local lvl27 = { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons, known = { flash = true, tools = true } }
+_, f = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2, [K.flash] = 10, [K.tools] = 1 }), lvl27); eq(f, 0, "unknown Blind not checked")
+_, f = RUK.KitCheck(KS({ [6947] = 2, [3775] = 2 }), { spare = 2, flash = 2, blinding = 1, kit = K, poisons = RUK.DATA.poisons }); eq(f, 0, "no spells known: only coats")
+eq(RUK.RingVisible(0, false, false, false, true), false, "hide when kitted")
+eq(RUK.RingVisible(1, false, false, false, false), true, "show on fail")
+eq(RUK.RingVisible(0, true, false, false, false), true, "peek")
+eq(RUK.RingVisible(0, false, true, false, false), true, "always")
+eq(RUK.RingVisible(3, false, false, true, false), false, "combat keeps hidden")
+eq(RUK.RingVisible(0, false, false, true, true), true, "combat keeps shown")
+
 print("all tests passed")
