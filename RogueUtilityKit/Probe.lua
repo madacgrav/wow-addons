@@ -1,0 +1,179 @@
+local ADDON, RUK = ...
+-- /ruk probe: records the in-game facts the MVP depends on; lines saved to RogueUtilityKitDB.lastProbe for probe-results.md
+
+local function S(v) if RUK.Secret(v) then return "SECRET" end return tostring(v) end
+local function P(k, v) local line = k .. ": " .. tostring(v); RUK.Print(line); table.insert(RUK.db.lastProbe, line) end
+local function Try(k, fn) local ok, err = pcall(fn); if not ok then P(k, "ERROR " .. tostring(err)) end end
+local function All(...)
+  local t = {}
+  for i = 1, select("#", ...) do t[i] = S((select(i, ...))) end
+  return table.concat(t, " ")
+end
+
+-- R1/R2/R3: every return of every temp-enchant API, plus what is equipped
+local function Enchants(tag)
+  Try(tag .. " global", function() P(tag .. " global", All(GetWeaponEnchantInfo())) end)
+  Try(tag .. " C_Item", function()
+    if C_Item.GetWeaponEnchantInfo then P(tag .. " C_Item", All(C_Item.GetWeaponEnchantInfo())) end
+  end)
+  Try(tag .. " paperdoll", function()
+    local f = C_PaperDollInfo and C_PaperDollInfo.GetTemporaryEnchantmentInfo
+    if f then for _, slot in ipairs({ 16, 17 }) do P(tag .. " paperdoll " .. slot, All(f(slot))) end end
+  end)
+  P(tag .. " items", S(GetInventoryItemID("player", 16)) .. " " .. S(GetInventoryItemID("player", 17)))
+end
+
+local function EachBagSlot(fn)
+  for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+      if fn(bag, slot) then return end
+    end
+  end
+end
+
+local function BagName(bag, slot)
+  local info = C_Container.GetContainerItemInfo(bag, slot)
+  local name = info and (info.itemName or C_Item.GetItemInfo(info.itemID))
+  if name and not RUK.Secret(name) then return name, info end
+end
+
+-- R5 skill, R7/R9 bag items + tooltips, R8 soft-interact, R12 poisons skill line
+local function Base()
+  local ver, build = GetBuildInfo()
+  P("ctx", tostring(ver) .. " " .. tostring(build) .. " combat " .. tostring(InCombatLockdown())
+    .. " last used " .. tostring(RUK.lastUsed))
+  Enchants("ench")
+  Try("skill byID", function()
+    local i = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(RUK.CONST.lockSkillLine)
+    if type(i) == "table" then for k, v in pairs(i) do P("skill." .. k, S(v)) end else P("skill byID", S(i)) end
+  end)
+  Try("skill scan", function() -- C_SkillInfo per the Forever API index; classic globals as fallback
+    local CS = C_SkillInfo or {}
+    local num, info = CS.GetNumSkillLines or _G.GetNumSkillLines, CS.GetSkillLineInfo or _G.GetSkillLineInfo
+    if not (num and info) then P("skill scan", "no API"); return end
+    for i = 1, num() or 0 do
+      local r = { info(i) }
+      local first = r[1]
+      local name = type(first) == "table" and (first.skillLineName or first.name) or first
+      if name and not RUK.Secret(name) and tostring(name):lower():find("lockpick") then
+        if type(first) == "table" then for k, v in pairs(first) do P("skill scan." .. k, S(v)) end
+        else P("skill scan", All(unpack(r))) end
+      end
+    end
+  end)
+  Try("poisons line", function()
+    local f = C_TradeSkillUI.GetProfessionInfoBySkillLineID
+    local i = f and f(RUK.CONST.poisonsSkillLine)
+    P("poisons line", i and (S(i.professionName) .. " " .. S(i.skillLevel) .. "/" .. S(i.maxSkillLevel)) or "nil")
+  end)
+  Try("bags", function()
+    EachBagSlot(function(bag, slot)
+      local name, info = BagName(bag, slot)
+      if not name then return end
+      local low = name:lower()
+      for _, frag in ipairs(RUK.DATA.probeNames) do
+        if low:find(frag, 1, true) then
+          P("item " .. info.itemID, name .. " x" .. tostring(info.stackCount) .. " @" .. bag .. "," .. slot)
+          local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(bag, slot)
+          if tip and tip.lines then
+            for i, l in ipairs(tip.lines) do if i > 1 then P("  tip", S(l.leftText)) end end
+          end
+          break
+        end
+      end
+    end)
+  end)
+  Try("softinteract", function() -- R8: target a footlocker first
+    if UnitExists("softinteract") then
+      P("softinteract", S(UnitName("softinteract")) .. " obj " .. S(UnitIsGameObject("softinteract")))
+      for i = 1, 4 do
+        local fs = _G["GameTooltipTextLeft" .. i]
+        if fs and fs:IsShown() then P("  tt" .. i, S(fs:GetText())) end
+      end
+    end
+  end)
+end
+
+-- R4/R6/R12: one visible secure test button; the user clicks it, enchants are re-read 1.5s later
+local btn
+local function TestButton(macro, label)
+  if InCombatLockdown() then RUK.Print("not in combat"); return end
+  if not btn then
+    btn = CreateFrame("Button", "RUKProbeButton", UIParent, "SecureActionButtonTemplate, UIPanelButtonTemplate")
+    btn:SetSize(200, 28); btn:SetPoint("CENTER", 0, 120); btn:RegisterForClicks("AnyUp", "AnyDown")
+    btn:SetAttribute("type", "macro")
+    btn:HookScript("OnClick", function(_, _, down)
+      if not down then
+        C_Timer.After(1.5, function()
+          Enchants("after click")
+          if not InCombatLockdown() then btn:Hide() end
+        end)
+      end
+    end)
+  end
+  btn:SetAttribute("macrotext", macro); btn:SetText(label); btn:Show()
+  P("test macro", (macro:gsub("\n", " / ")))
+end
+
+-- first bag item whose name contains any fragment (probe only)
+local function FirstNamed(frags)
+  local hit
+  EachBagSlot(function(bag, slot)
+    local name, info = BagName(bag, slot)
+    if not name then return end
+    local low = name:lower()
+    for _, frag in ipairs(frags) do
+      if low:find(frag, 1, true) then hit = { id = info.itemID, bag = bag, slot = slot, name = name }; return true end
+    end
+  end)
+  return hit
+end
+
+function RUK.Probe(mode)
+  RUK.db.lastProbe = {}
+  if not mode or mode == "" then Base()
+  elseif mode == "combat" then
+    RUK.probeCombat = true; RUK.Print("armed: enter combat")
+  elseif mode == "coat mh" or mode == "coat oh" then
+    local p = FirstNamed({ "poison" })
+    if not p then RUK.Print("no poison in bags"); return end
+    RUK.lastUsed = p.id
+    TestButton("/use item:" .. p.id .. "\n/use " .. (mode == "coat mh" and 16 or 17),
+      "Coat " .. (mode == "coat mh" and "MH" or "OH") .. ": click")
+  elseif mode == "pick" then
+    local b = FirstNamed({ "lockbox", "junkbox", "locked chest" })
+    if not b then RUK.Print("no lockbox in bags"); return end
+    P("pick target", b.name .. " " .. b.id)
+    TestButton("/cast Pick Lock\n/use " .. b.bag .. " " .. b.slot, "Pick lock: click")
+  elseif mode == "poisons" then
+    TestButton("/cast Poisons", "Open Poisons: click")
+  elseif mode == "grace" then
+    RUK.db.probeGrace = true; RUK.Print("now /reload")
+  else
+    RUK.Print("/ruk probe [combat||coat mh||coat oh||pick||poisons||grace]")
+  end
+end
+
+RUK.On("PLAYER_REGEN_DISABLED", function()
+  if RUK.probeCombat then
+    RUK.probeCombat = false
+    C_Timer.After(1, function() Enchants("combat") end)
+  end
+end)
+
+-- grace timing: seconds from PLAYER_ENTERING_WORLD to the first readable main-hand enchant
+RUK.On("PLAYER_ENTERING_WORLD", function()
+  if not (RUK.db and RUK.db.probeGrace) then return end
+  RUK.db.probeGrace = nil
+  RUK.db.lastProbe = {}
+  local t0, n, ticker = GetTime(), 0, nil
+  ticker = C_Timer.NewTicker(0.5, function()
+    n = n + 1
+    local has = GetWeaponEnchantInfo()
+    if has ~= nil and not RUK.Secret(has) then
+      P("grace first read", string.format("%.1fs has=%s", GetTime() - t0, tostring(has))); ticker:Cancel()
+    elseif n >= 30 then
+      P("grace", "no read in 15s"); ticker:Cancel()
+    end
+  end)
+end)
