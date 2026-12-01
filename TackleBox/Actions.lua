@@ -54,22 +54,22 @@ function TB.BindCast()
 end
 
 function TB.RestoreCVars()
-  local b = TB.db.cvarBackup
+  local b = TB.global.cvarBackup
   if not b then return end
   for k, v in pairs(b) do C_CVar.SetCVar(k, v) end
-  TB.db.cvarBackup = nil
+  TB.global.cvarBackup = nil
 end
 
 TB.reeling = false
 function TB.ReelMode(on)
   if not TB.db.castKey or not TB.HasBindAPI() or InCombatLockdown() then return end
   if on then
-    if not TB.db.cvarBackup then
+    if not TB.global.cvarBackup then
       local b = {}
       for k in pairs(REEL_CVARS) do b[k] = C_CVar.GetCVar(k) end -- nil (unknown CVar) is skipped below
-      TB.db.cvarBackup = b
+      TB.global.cvarBackup = b
     end
-    for k, v in pairs(REEL_CVARS) do if TB.db.cvarBackup[k] ~= nil then C_CVar.SetCVar(k, v) end end
+    for k, v in pairs(REEL_CVARS) do if TB.global.cvarBackup[k] ~= nil then C_CVar.SetCVar(k, v) end end
     ClearOverrideBindings(owner)
     SetOverrideBinding(owner, true, TB.db.castKey, "INTERACTTARGET")
     TB.reeling = true

@@ -10,6 +10,13 @@ end
 -- Phase 1
 local t = TB.MergeDefaults(nil, { a = 1, f = {} }); eq(t.a, 1, "defaults scalar"); eq(type(t.f), "table", "defaults table")
 eq(TB.FormatTime(75), "1:15", "format time")
+eq(TB.MigrateDB(nil), nil, "migrate nil")
+local adb = { profiles = { Default = { flash = false } }, global = {} }; eq(TB.MigrateDB(adb), adb, "migrate AceDB passthrough")
+local m = TB.MigrateDB({ version = 2, flash = false, shown = true, pools = { [1] = {} }, lastProbe = { "x" }, castKey = "F", frames = { dock = { "TOP" } } })
+eq(m.profiles.Default.flash, false, "migrate keeps false"); eq(m.profiles.Default.castKey, "F", "migrate castKey to profile")
+eq(m.profiles.Default.frames.dock[1], "TOP", "migrate dock"); eq(m.profiles.Default.version, nil, "migrate drops version")
+eq(type(m.global.pools[1]), "table", "migrate pools to global"); eq(m.global.lastProbe[1], "x", "migrate probe to global")
+eq(m.profiles.Default.pools, nil, "pools not in profile"); eq(m.version, nil, "no top-level version")
 eq(TB.SkillText(nil), "No Fishing skill", "no skill")
 eq(TB.SkillText({ level = 120, max = 150, modifier = 25 }), "Fishing 120/150 (+25)", "skill with mod")
 local secs = { { key = "a", title = "A", rows = { { text = "x" } } }, { key = "b", title = "B", empty = "none", rows = {} } }

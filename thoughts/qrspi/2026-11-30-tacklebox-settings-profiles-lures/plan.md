@@ -160,10 +160,10 @@ Not added: "Secret" Bait (+25, 10 min per guides). No item ID was found. Confirm
 - [x] The `real data: 13 starter zones` test (run.lua:39) still passes with 8 lures
 
 #### Manual (after deploy)
-- [ ] With Camper's Lure and Nightcrawlers in bags at skill 50 or more, the lure button shows Camper's Lure, and a click applies it.
-- [ ] With the hat equipped and no bag lures, the button shows the hat icon with no count, and a click applies its lure. If the hat path fails, note it in Open Risks and remove the hat row.
-- [ ] `/tb luremode` set to always: while lured, the button stays visible and a click reapplies. Toggle back and the button hides while lured.
-- [ ] `/dump C_Item.GetItemInfo(291005)`: record the required skill. If it isn't 50, fix `req`.
+- [x] With Camper's Lure and Nightcrawlers in bags at skill 50 or more, the lure button shows Camper's Lure, and a click applies it.
+- [x] With the hat equipped and no bag lures, the button shows the hat icon with no count, and a click applies its lure. If the hat path fails, note it in Open Risks and remove the hat row.
+- [x] `/tb luremode` set to always: while lured, the button stays visible and a click reapplies. Toggle back and the button hides while lured.
+- [x] `/dump C_Item.GetItemInfo(291005)`: record the required skill. If it isn't 50, fix `req`.
 
 ---
 
@@ -269,8 +269,8 @@ eq(m.profiles.Default.pools, nil, "pools not in profile"); eq(m.version, nil, "n
 
 ### Verification
 #### Automated
-- [ ] `lua TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] `grep -n "TB.db.pools\|TB.db.lastProbe\|TB.db.cvarBackup" TackleBox/*.lua` returns nothing
+- [x] `lua TackleBox/tests/run.lua` prints `all tests passed`
+- [x] `grep -n "TB.db.pools\|TB.db.lastProbe\|TB.db.cvarBackup" TackleBox/*.lua` returns nothing
 
 #### Manual (after deploy)
 - [ ] First back up `WTF\Account\<account>\SavedVariables\TackleBox.lua`.

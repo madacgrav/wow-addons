@@ -14,19 +14,34 @@ events:SetScript("OnEvent", function(_, event, ...)
   for _, fn in ipairs(handlers[event]) do fn(...) end
 end)
 
--- version 2: pools/pins/detect added; nothing to convert from v1, MergeDefaults fills them. Bump + migrate here on schema change.
--- pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
-local DEFAULTS = { version = 2, locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
-  pools = {}, pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing" }
+-- AceDB: profile = per-profile settings, global = data shared by all profiles. Flat v2 tables migrate via TB.MigrateDB.
+-- global.pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
+local DEFAULTS = {
+  profile = { locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
+    pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing" },
+  global = { pools = {} },
+}
 local CHAR_DEFAULTS = { catches = {} }
 
 TB.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
   -- nil-safe: the Forever beta loader bug can leave these nil every session
-  TackleBoxDB = TB.MergeDefaults(TackleBoxDB, DEFAULTS)
+  TackleBoxDB = TB.MigrateDB(TackleBoxDB)
+  TB.adb = LibStub("AceDB-3.0"):New("TackleBoxDB", DEFAULTS, true)
+  TB.db, TB.global = TB.adb.profile, TB.adb.global
   TackleBoxCharDB = TB.MergeDefaults(TackleBoxCharDB, CHAR_DEFAULTS)
-  TB.db, TB.char = TackleBoxDB, TackleBoxCharDB
+  TB.char = TackleBoxCharDB
+  for _, ev in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do TB.adb.RegisterCallback(TB, ev, TB.ApplyProfile) end
 end)
+
+-- re-point TB.db and re-apply everything a profile controls (dock, minimap button, cast key, pins, panel)
+function TB.ApplyProfile()
+  TB.db = TB.adb.profile
+  if not TB.active then return end
+  TB.PlaceDock(); TB.PlaceMinimap()
+  TB.BindCast() -- no-op in combat; the PLAYER_REGEN_ENABLED handler below re-binds
+  TB.Pins.Refresh(); TB.Refresh()
+end
 
 -- GetProfessions() 4th return is the fishing index; fall back to the skill-line API (356 = Fishing)
 function TB.ReadSkill()
@@ -61,6 +76,7 @@ TB.On("SKILL_LINES_CHANGED", TB.Refresh)
 TB.On("PLAYER_REGEN_ENABLED", TB.Refresh)
 -- channel ended in combat: the key is still INTERACTTARGET; put it back once combat drops
 TB.On("PLAYER_REGEN_ENABLED", function() if TB.reeling and not UnitChannelInfo("player") then TB.ReelMode(false) end end)
+TB.On("PLAYER_REGEN_ENABLED", function() if not TB.reeling then TB.BindCast() end end) -- a profile switched in combat
 TB.On("PLAYER_LOGOUT", function() if TB.db then TB.RestoreCVars() end end) -- SVs save after logout fires, so the backup clears
 TB.On("BAG_UPDATE_DELAYED", TB.Refresh)
 TB.On("BANKFRAME_OPENED", TB.Refresh)
@@ -240,8 +256,8 @@ function TB.LearnPool()
   local w, h = TB.HBD:GetZoneSize(c.map)
   if not w or w == 0 then Trace("LEARN", "no zone size m" .. tostring(c.map)) return end
   local x, y = TB.OffsetPos(c.x, c.y, c.facing, TB.POOL_OFFSET, w, h)
-  TB.db.pools[c.map] = TB.db.pools[c.map] or {}
-  local _, isNew = TB.MergePool(TB.db.pools[c.map], x, y, c.key, time(), TB.POOL_MERGE, w, h)
+  TB.global.pools[c.map] = TB.global.pools[c.map] or {}
+  local _, isNew = TB.MergePool(TB.global.pools[c.map], x, y, c.key, time(), TB.POOL_MERGE, w, h)
   Trace("LEARN", c.key .. (isNew and " new" or " merged"))
   if isNew then TB.Print("learned " .. TB.PoolByKey(TB.DATA.pools, c.key).name) end
   if TB.Pins then TB.Pins.Refresh() end
@@ -299,11 +315,11 @@ end)
 
 local PROBE_WORDS = { "Fish", "Surfer", "Water Walk", "Knife", "Lure", "Bauble", "Snapper", "Ahi", "Mahi", "Striker", "Sailfin" }
 
--- dumps the fishing facts Data.lua needs; output saved to TackleBoxDB.lastProbe for probe-results.md
+-- dumps the fishing facts Data.lua needs; output saved to TackleBoxDB.global.lastProbe for probe-results.md
 function TB.Probe()
-  TB.db.lastProbe = {}
+  TB.global.lastProbe = {}
   local function S(v) if TB.Secret(v) then return "SECRET" end return tostring(v) end
-  local function P(k, v) local line = k .. ": " .. tostring(v); TB.Print(line); table.insert(TB.db.lastProbe, line) end
+  local function P(k, v) local line = k .. ": " .. tostring(v); TB.Print(line); table.insert(TB.global.lastProbe, line) end
   local function Try(k, fn) local ok, err = pcall(fn); if not ok then P(k, "ERROR " .. tostring(err)) end end
 
   local ver, build = GetBuildInfo()
@@ -348,7 +364,7 @@ function TB.Probe()
     local x, y, m = TB.PlayerPos()
     local w, h; if m then w, h = TB.HBD:GetZoneSize(m) end
     local n = 0
-    for _, l in pairs(TB.db.pools) do n = n + #l end
+    for _, l in pairs(TB.global.pools) do n = n + #l end
     P("pools", "HBD pos " .. tostring(x) .. "," .. tostring(y) .. " m" .. tostring(m) .. " size " .. tostring(w) .. "x" .. tostring(h)
       .. " saved " .. n .. " hover " .. (TB.lastHover and TB.lastHover.name or "none"))
   end)
@@ -406,9 +422,9 @@ local CAMP_PROBE = {
   words = { "Wood", "Steak", "Vial", "Runecloth", "Trout", "Smallfish", "Campfire", "Blueprint" },
 }
 function TB.CampProbe()
-  TB.db.lastProbe = {}
+  TB.global.lastProbe = {}
   local function S(v) if TB.Secret(v) then return "SECRET" end return tostring(v) end
-  local function P(k, v) local line = k .. ": " .. tostring(v); TB.Print(line); table.insert(TB.db.lastProbe, line) end
+  local function P(k, v) local line = k .. ": " .. tostring(v); TB.Print(line); table.insert(TB.global.lastProbe, line) end
   local function Try(k, fn) local ok, err = pcall(fn); if not ok then P(k, "ERROR " .. tostring(err)) end end
   P("combat", InCombatLockdown())
   Try("auras", function()
@@ -461,7 +477,7 @@ SlashCmdList.TACKLEBOX = function(msg)
   if cmd == "show" or cmd == "hide" then TB.db.shown = cmd == "show"; TB.Refresh()
   elseif cmd == "" then TB.db.shown = not TB.db.shown; TB.Refresh()
   elseif cmd == "lock" then TB.db.locked = not TB.db.locked; TB.Print(TB.db.locked and "locked" or "unlocked")
-  elseif cmd == "reset" then wipe(TB.db.frames); TB.Print("positions reset; /reload to apply")
+  elseif cmd == "reset" then wipe(TB.db.frames); TB.PlaceDock(); TB.Print("positions reset")
   elseif cmd == "probe" then TB.Probe()
   elseif cmd == "flash" then TB.db.flash = not TB.db.flash; TB.Print("flash " .. (TB.db.flash and "on" or "off"))
   elseif cmd == "lure" then TB.db.lureAlert = not TB.db.lureAlert; TB.Print("lure alert " .. (TB.db.lureAlert and "on" or "off"))

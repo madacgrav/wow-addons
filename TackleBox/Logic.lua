@@ -9,6 +9,17 @@ function TB.MergeDefaults(sv, defaults)
   return sv
 end
 
+-- v2 flat TackleBoxDB -> AceDB shape: settings into profiles.Default, shared data into global. AceDB-shaped or nil passes through.
+local GLOBAL_KEYS = { pools = true, lastProbe = true, cvarBackup = true }
+function TB.MigrateDB(sv)
+  if type(sv) ~= "table" or sv.profiles or sv.version == nil then return sv end
+  local profile, global = {}, {}
+  for k, v in pairs(sv) do
+    if GLOBAL_KEYS[k] then global[k] = v elseif k ~= "version" then profile[k] = v end
+  end
+  return { profiles = { Default = profile }, global = global }
+end
+
 function TB.FormatTime(sec)
   return string.format("%d:%02d", math.floor(sec / 60), math.floor(sec % 60))
 end
