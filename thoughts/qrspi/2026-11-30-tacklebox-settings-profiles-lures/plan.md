@@ -273,11 +273,11 @@ eq(m.profiles.Default.pools, nil, "pools not in profile"); eq(m.version, nil, "n
 - [x] `grep -n "TB.db.pools\|TB.db.lastProbe\|TB.db.cvarBackup" TackleBox/*.lua` returns nothing
 
 #### Manual (after deploy)
-- [ ] First back up `WTF\Account\<account>\SavedVariables\TackleBox.lua`.
-- [ ] Log in. Panel position, shown/expanded state, flash/detect/lure-alert toggles, cast key and learned pool pins all match before.
-- [ ] `/reload`. Still the same. After logout, the SV file has `profileKeys`, `profiles = { Default = ... }` and `global = { pools = ... }`.
-- [ ] Shift-drag the panel and `/reload`. The position is kept. `/tb reset` moves the panel back at once.
-- [ ] No Lua errors (BugSack).
+- [x] First back up `WTF\Account\<account>\SavedVariables\TackleBox.lua`.
+- [x] Log in. Panel position, shown/expanded state, flash/detect/lure-alert toggles, cast key and learned pool pins all match before.
+- [x] `/reload`. Still the same. After logout, the SV file has `profileKeys`, `profiles = { Default = ... }` and `global = { pools = ... }`.
+- [x] Shift-drag the panel and `/reload`. The position is kept. `/tb reset` moves the panel back at once.
+- [x] No Lua errors (BugSack).
 
 ---
 
@@ -375,12 +375,12 @@ Add `elseif cmd == "config" then TB.OpenConfig()` and put `config||` first in th
 
 ### Verification
 #### Automated
-- [ ] `lua TackleBox/tests/run.lua` prints `all tests passed`. Options.lua isn't loaded by the tests.
-- [ ] The lint script is clean for Options.lua.
+- [x] `lua TackleBox/tests/run.lua` prints `all tests passed`. Options.lua isn't loaded by the tests.
+- [x] The lint script is clean for Options.lua.
 
 #### Manual (after deploy)
-- [ ] `/tb config` and minimap right-click both open the "TackleBox" dialog with tabs General, Alerts, Map, Lure button, Got away, Keybind and Profiles.
-- [ ] Each toggle takes effect without `/reload`: hide/show panel, expand, lock (shift-drag blocked), pins on and off on the map and minimap, lure mode (button behaviour), recast slider (matches the `/tb recast` result).
+- [ ] `/tb config` and minimap right-click both open the "TackleBox" dialog with tabs General, Alerts, Map, Lure button, Keybind and Profiles (Got away dropped with Phase 1).
+- [ ] Each toggle takes effect without `/reload`: hide/show panel, expand, lock (shift-drag blocked), pins on and off on the map and minimap, lure mode (button behaviour).
 - [ ] Reset position snaps the panel back at once.
 - [ ] Keybind: set F, and casting and reeling work. The control is greyed in combat.
 - [ ] Profiles: on character A, create "Alt" and move the panel. Switch to "Default", and the position and cast key revert live. Log in on character B: it's on "Default" and unaffected. Copy, delete and reset work.

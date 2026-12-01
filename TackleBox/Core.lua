@@ -502,5 +502,6 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "luremode" then
     TB.db.lureMode = TB.db.lureMode == "always" and "missing" or "always"; TB.Refresh()
     TB.Print("lure button: " .. (TB.db.lureMode == "always" and "always shown" or "only when no lure is on"))
-  else TB.Print("/tb show||hide||lock||reset||probe||flash||lure||luremode||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
+  elseif cmd == "config" then TB.OpenConfig()
+  else TB.Print("/tb config||show||hide||lock||reset||probe||flash||lure||luremode||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
 end
