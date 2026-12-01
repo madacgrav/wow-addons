@@ -6,10 +6,16 @@
 ## SavedVariables: RogueUtilityKitDB
 ## SavedVariablesPerCharacter: RogueUtilityKitCharDB
 
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
+
 Data.lua
 Logic.lua
 Core.lua
 UI.lua
 Coats.lua
+Map.lua
 Settings.lua
 Probe.lua

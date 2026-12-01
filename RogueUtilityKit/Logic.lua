@@ -168,6 +168,41 @@ function RUK.RouteSpot(route, skill, busy, now)
   return nil, skipped, true
 end
 
+-- stable pin identity: seeded = obj:map:index; learned = obj:map:x:y (3 dp)
+function RUK.PinKey(obj, map, i) return obj .. ":" .. map .. ":" .. i end
+function RUK.LearnedKey(obj, map, x, y) return string.format("%d:%d:%.3f:%.3f", obj, map, x, y) end
+
+-- obj -> { name, req } from the seed (learned pins and the Chests tab)
+function RUK.ChestNames(chests)
+  local t = {}
+  for _, c in ipairs(chests) do t[c.obj] = t[c.obj] or { name = c.name, req = c.req } end
+  return t
+end
+
+-- seeded list + learned table -> flat pin list { key, obj, name, req, map, x, y, learned }
+function RUK.AllPins(chests, learned, names)
+  local out = {}
+  for _, c in ipairs(chests) do
+    for i, p in ipairs(c.pts) do
+      out[#out + 1] = { key = RUK.PinKey(c.obj, c.map, i), obj = c.obj, name = c.name, req = c.req, map = c.map, x = p[1], y = p[2] }
+    end
+  end
+  for key, l in pairs(learned or {}) do
+    local n = names[l.obj] or {}
+    out[#out + 1] = { key = key, obj = l.obj, name = n.name or "Locked chest", req = n.req or 1, map = l.map, x = l.x, y = l.y, learned = true }
+  end
+  return out
+end
+
+-- red: can't open yet; grey: no skill-ups (offset is a setting: +65..+100 unsettled); confirmed = gold icon
+function RUK.PinStyle(req, skill, greyOffset, confirmed)
+  local s = { icon = confirmed and "Interface\\Icons\\INV_Misc_Lockbox_1" or "Interface\\Icons\\INV_Box_02",
+    desat = not confirmed, r = 1, g = 1, b = 1 }
+  if skill and req > skill then s.r, s.g, s.b = 1, 0.25, 0.25
+  elseif skill and skill >= req + greyOffset then s.r, s.g, s.b = 0.55, 0.55, 0.55 end
+  return s
+end
+
 -- a route spot takes line2's place; "next box needs" moves to the Lockbox tooltip
 function RUK.LockText(skill, nextReq, spot, skipped, allBusy)
   if not skill then return "" end

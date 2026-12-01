@@ -302,9 +302,9 @@ The existing Phase 5 `LockText` assertions keep passing, because the new argumen
 - [x] Deploy exits 0–7.
 
 #### Manual
-- [ ] Line2 reads `Lockpicking N/M · <spot for your bracket>`. Peek with Alt if the ring is hidden.
-- [ ] Alt-click line2 → `· <spot> (busy: try <alt>)`. Alt-click again → back.
-- [ ] `/ruk busy` toggles the same flag. Zoning to another continent clears it.
+- [x] Line2 reads `Lockpicking N/M · <spot for your bracket>`. Peek with Alt if the ring is hidden.
+- [x] Alt-click line2 → `· <spot> (busy: try <alt>)`. Alt-click again → back.
+- [x] `/ruk busy` toggles the same flag. Zoning to another continent clears it.
 
 ---
 
@@ -532,9 +532,9 @@ eq(#all, nPins + 1, "all pins incl learned"); eq(all[#all].learned, true, "learn
 
 ### Verification
 #### Automated
-- [ ] Tests print `all tests passed`.
-- [ ] Lint shows no errors, with `Libs/` excluded.
-- [ ] Deploy exits 0–7, and `Libs\` is present in the AddOns folder.
+- [x] Tests print `all tests passed`.
+- [x] Lint shows no errors, with `Libs/` excluded.
+- [x] Deploy exits 0–7, and `Libs\` is present in the AddOns folder.
 
 #### Manual
 - [ ] World map, Barrens: desaturated pins on the Ratchet ship. Ashenvale: pins along Zoram Strand.

@@ -16,7 +16,8 @@ end)
 
 -- version 1. Bump + migrate here on schema change.
 local DEFAULTS = { version = 1, locked = false, shown = true, frames = {}, lastProbe = {}, minimapAngle = 160,
-  warnMin = 5, warnCharges = 10, sound = false, spare = 2, flash = 2, blinding = 1, always = false, peek = "alt" }
+  warnMin = 5, warnCharges = 10, sound = false, spare = 2, flash = 2, blinding = 1, always = false, peek = "alt",
+  pins = { map = true, minimap = true }, greyOffset = 100, chests = {}, learned = {}, lockReq = {}, lockTab = 1 }
 local CHAR_DEFAULTS = { enchants = {}, ignore = { mh = false, oh = false }, stoneOn = false, teaSeen = false,
   pref = { mh = { family = "instant", stone = "sharpening" }, oh = { family = "crippling", stone = "sharpening" } } }
 
@@ -64,9 +65,15 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   elseif cmd == "stones" then RUK.char.stoneOn = not RUK.char.stoneOn; RUK.Refresh()
   elseif cmd == "set" then -- args are lowercased, so keys match in lowercase
     local k, n = (rest or ""):match("^(%a+)%s+(%d+)$")
-    local OK = { warnmin = "warnMin", warncharges = "warnCharges", spare = "spare", flash = "flash", blinding = "blinding" }
-    if OK[k] then RUK.db[OK[k]] = tonumber(n); RUK.Refresh()
-    else RUK.Print("/ruk set warnmin||warncharges||spare||flash||blinding <n>") end
+    local OK = { warnmin = "warnMin", warncharges = "warnCharges", spare = "spare", flash = "flash", blinding = "blinding",
+      grey = "greyOffset" }
+    if OK[k] then
+      RUK.db[OK[k]] = tonumber(n); RUK.Refresh()
+      if k == "grey" then RUK.Pins.Refresh() end
+    else RUK.Print("/ruk set warnmin||warncharges||spare||flash||blinding||grey <n>") end
+  elseif cmd == "pins" then
+    if rest == "map" or rest == "minimap" then RUK.db.pins[rest] = not RUK.db.pins[rest]; RUK.Pins.Refresh()
+    else RUK.Print("/ruk pins map||minimap") end
   elseif cmd == "busy" then RUK.ToggleBusy()
   elseif cmd == "always" then RUK.db.always = not RUK.db.always; RUK.Refresh()
   elseif cmd == "peek" then
@@ -75,5 +82,5 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   elseif cmd == "sound" then RUK.db.sound = not RUK.db.sound
   elseif cmd == "reset" then
     if InCombatLockdown() then RUK.Print("not in combat") else RUK.db.frames = {}; RUK.MakeMovable(RUK.ring, "ring", 0, -200) end
-  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||busy||reset||probe") end -- || prints one pipe
+  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||busy||pins||reset||probe") end -- || prints one pipe
 end

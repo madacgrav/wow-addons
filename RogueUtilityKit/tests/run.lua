@@ -132,4 +132,22 @@ for _, b in ipairs(Rt) do for _, s in ipairs(b.spots) do
   if s.map then eq(s.x > 0 and s.x < 1 and s.y > 0 and s.y < 1, true, "spot coords " .. s.key) end
 end end
 
+-- P2 Phase 3: pins
+eq(RUK.PinKey(179486, 1442, 3), "179486:1442:3", "pin key")
+eq(RUK.LearnedKey(179486, 1442, 0.12345, 0.5), "179486:1442:0.123:0.500", "learned key")
+local ps = RUK.PinStyle(225, 200, 100, false); eq(ps.r, 1, "red r"); eq(ps.g, 0.25, "red g"); eq(ps.desat, true, "reported desat")
+ps = RUK.PinStyle(70, 200, 100, true); eq(ps.g, 0.55, "grey"); eq(ps.desat, false, "confirmed colour")
+ps = RUK.PinStyle(150, 200, 100, false); eq(ps.g, 1, "normal")
+local nPins, names = 0, RUK.ChestNames(RUK.DATA.chests)
+for _, c in ipairs(RUK.DATA.chests) do
+  eq(type(c.obj) == "number" and type(c.req) == "number" and type(c.map) == "number" and #c.pts > 0, true, "chest row " .. tostring(c.obj))
+  for _, p in ipairs(c.pts) do eq(p[1] > 0 and p[1] < 1 and p[2] > 0 and p[2] < 1, true, "chest coords " .. c.obj) end
+  nPins = nPins + #c.pts
+end
+eq(nPins, 138, "seeded pin count")
+local allp = RUK.AllPins(RUK.DATA.chests, { ["179486:1442:0.500:0.500"] = { obj = 179486, map = 1442, x = 0.5, y = 0.5 } }, names)
+eq(#allp, nPins + 1, "all pins incl learned"); eq(allp[#allp].learned, true, "learned flag"); eq(allp[#allp].req, 70, "learned req from seed")
+local seen = {}
+for _, p in ipairs(allp) do eq(seen[p.key], nil, "unique pin key " .. p.key); seen[p.key] = true end
+
 print("all tests passed")
