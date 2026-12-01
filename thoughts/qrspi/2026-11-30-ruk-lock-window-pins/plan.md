@@ -941,6 +941,6 @@ After the user approves the in-game check: `git tag ruk-v0.2.0`. Push only if th
 - [x] `grep -n "0.2.0" RogueUtilityKit/RogueUtilityKit.toc RogueUtilityKit/CHANGELOG.md` finds both.
 
 #### Manual
-- [ ] Settings → Lockpicking: both pin checkboxes toggle immediately. The grey-offset change retints pins. The Lock window button opens the window.
-- [ ] With TackleBox disabled, RUK loads with no errors (its own `Libs/`).
-- [ ] The user approves, and the `ruk-v0.2.0` tag is created.
+- [x] Settings → Lockpicking: both pin checkboxes toggle immediately. The grey-offset change retints pins. The Lock window button opens the window.
+- [x] With TackleBox disabled, RUK loads with no errors (its own `Libs/`).
+- [x] The user approves. (CI creates `ruk-v0.2.0` on merge.)
