@@ -142,9 +142,39 @@ function RUK.PickBox(items, boxes, skill)
   return pick, nextReq
 end
 
-function RUK.LockText(skill, nextReq)
+-- busy = { [spotKey] = expiry }
+function RUK.BusyActive(busy, key, now) return busy[key] ~= nil and busy[key] > now end
+
+-- drop expired flags and flags for spots on another map (leaving the zone clears them)
+function RUK.BusyPrune(busy, now, mapID, route)
+  local spotMap = {}
+  for _, b in ipairs(route) do for _, s in ipairs(b.spots) do spotMap[s.key] = s.map end end
+  for k, t in pairs(busy) do
+    if t <= now or (mapID and spotMap[k] and spotMap[k] ~= mapID) then busy[k] = nil end
+  end
+  return busy
+end
+
+-- highest bracket with req <= skill; first spot not busy. Returns spot, skipped (first busy one), allBusy
+function RUK.RouteSpot(route, skill, busy, now)
+  if not skill then return nil end
+  local bracket
+  for _, b in ipairs(route) do if b.req <= skill then bracket = b end end
+  if not bracket then return nil end
+  local skipped
+  for _, s in ipairs(bracket.spots) do
+    if RUK.BusyActive(busy, s.key, now) then skipped = skipped or s else return s, skipped, false end
+  end
+  return nil, skipped, true
+end
+
+-- a route spot takes line2's place; "next box needs" moves to the Lockbox tooltip
+function RUK.LockText(skill, nextReq, spot, skipped, allBusy)
   if not skill then return "" end
   local s = "Lockpicking " .. skill.level .. "/" .. skill.max
+  if allBusy then return s .. " · " .. skipped.name .. " (all busy)" end
+  if spot and skipped then return s .. " · " .. skipped.name .. " (busy: try " .. spot.name .. ")" end
+  if spot then return s .. " · " .. spot.name end
   if nextReq then s = s .. " · next box needs " .. nextReq end
   return s
 end

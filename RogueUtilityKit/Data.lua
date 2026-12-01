@@ -55,3 +55,27 @@ RUK.DATA.lockboxes = {
   [6712] = 1, -- Practice Lock: seen in game (probe R6)
 }
 for id in pairs(RUK.DATA.lockboxes) do RUK.DATA.extraTracked[#RUK.DATA.extraTracked + 1] = id end
+
+-- route by required skill: first spot is the default, the rest are alternatives (source review route table;
+-- crowding is the pain, so every spot that fits a bracket is listed). Classic uiMapIDs; Barrens 1413 confirmed by probe.
+RUK.CONST.busyMin = 30
+RUK.DATA.route = {
+  { req = 1,   spots = { { key = "ratchet", name = "Ratchet pirate ship", map = 1413, x = 0.6506, y = 0.4545 } } },
+  { req = 70,  spots = { { key = "zoram", name = "Zoram Strand", map = 1440, x = 0.1345, y = 0.1497 },
+                         { key = "windshear", name = "Windshear Crag", map = 1442, x = 0.6784, y = 0.5658 },
+                         { key = "durnlow", name = "Durnholde lower", map = 1424, x = 0.7940, y = 0.4614 } } },
+  { req = 110, spots = { { key = "wsmine", name = "Windshear Mine", map = 1442, x = 0.7367, y = 0.6002 },
+                         { key = "durnup", name = "Durnholde upper", map = 1424, x = 0.8054, y = 0.4053 } } },
+  { req = 150, spots = { { key = "angorup", name = "Angor Fortress upstairs", map = 1418, x = 0.4138, y = 0.2616 },
+                         { key = "sartheris", name = "Sar'theris Strand", map = 1443, x = 0.3544, y = 0.2078 } } },
+  { req = 175, spots = { { key = "angordown", name = "Angor Fortress downstairs", map = 1418, x = 0.4072, y = 0.2807 },
+                         { key = "swamp", name = "Swamp of Sorrows", map = 1435, x = 0.6968, y = 0.6117 },
+                         { key = "desolace", name = "Desolace coast", map = 1443, x = 0.3471, y = 0.1261 } } },
+  { req = 200, spots = { { key = "slaglow", name = "Slag Pit lower", map = 1427, x = 0.4040, y = 0.3818 } } },
+  { req = 225, spots = { { key = "slagup", name = "Slag Pit upper", map = 1427, x = 0.4575, y = 0.2833 },
+                         { key = "azshara", name = "Azshara", map = 1447, x = 0.5790, y = 0.5665 },
+                         { key = "riggers", name = "Lost Rigger Cove", map = 1446, x = 0.7287, y = 0.4586 } } },
+  -- Shadowforge Lock grey point is disputed (265 vs 280): listed first, Tyr's Hand is the alternative
+  { req = 250, spots = { { key = "shadowforge", name = "Shadowforge Lock (BRD)" },
+                         { key = "tyrshand", name = "Tyr's Hand", map = 1423, x = 0.7214, y = 0.6821 } } },
+}

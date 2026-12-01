@@ -170,17 +170,38 @@ function RUK.BagBoxes()
   return out
 end
 
+RUK.busy = RUK.busy or {}
 function RUK.UpdateLock()
   RUK.skill = RUK.ReadSkill()
   local pick, nextReq = RUK.PickBox(RUK.BagBoxes(), RUK.DATA.lockboxes, RUK.skill and RUK.skill.level or 0)
-  RUK.pick = pick
-  RUK.ring.line2:SetText(RUK.LockText(RUK.skill, nextReq))
+  RUK.pick, RUK.nextReq = pick, nextReq
+  local spot, skipped, allBusy = RUK.RouteSpot(RUK.DATA.route, RUK.skill and RUK.skill.level, RUK.busy, GetTime())
+  RUK.spot = spot or skipped
+  RUK.ring.line2:SetText(RUK.LockText(RUK.skill, nextReq, spot, skipped, allBusy))
   local b = RUK.ring.icons.Lockbox
   b.icon:SetTexture(pick and C_Item.GetItemIconByID(pick.id) or "Interface\\Icons\\INV_Misc_Lockbox_1")
   b.icon:SetDesaturated(not pick)
   if not InCombatLockdown() then b:SetAttribute("macrotext", RUK.PickMacro(RUK.CONST.pickForm, pick)) end
 end
 table.insert(RUK.refreshers, RUK.UpdateLock)
+
+-- key = spot key, or the current suggestion; session-only (expiry makes it disposable)
+function RUK.ToggleBusy(key)
+  key = key or (RUK.spot and RUK.spot.key)
+  if not key then return end
+  if RUK.BusyActive(RUK.busy, key, GetTime()) then RUK.busy[key] = nil
+  else RUK.busy[key] = GetTime() + RUK.CONST.busyMin * 60 end
+  RUK.Refresh()
+end
+RUK.On("ZONE_CHANGED_NEW_AREA", function()
+  RUK.BusyPrune(RUK.busy, GetTime(), C_Map.GetBestMapForUnit("player"), RUK.DATA.route); RUK.Refresh()
+end)
+-- expiry needs a redraw even when nothing else changes
+table.insert(RUK.inits, function()
+  C_Timer.NewTicker(30, function()
+    if next(RUK.busy) then RUK.BusyPrune(RUK.busy, GetTime(), nil, RUK.DATA.route); RUK.Refresh() end
+  end)
+end)
 RUK.On("SKILL_LINES_CHANGED", RUK.Refresh)
 -- a picked box keeps its item ID (bag counts don't change), so re-scan after our own casts, out of combat only
 RUK.On("UNIT_SPELLCAST_SUCCEEDED", function(u)

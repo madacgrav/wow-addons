@@ -67,6 +67,7 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
     local OK = { warnmin = "warnMin", warncharges = "warnCharges", spare = "spare", flash = "flash", blinding = "blinding" }
     if OK[k] then RUK.db[OK[k]] = tonumber(n); RUK.Refresh()
     else RUK.Print("/ruk set warnmin||warncharges||spare||flash||blinding <n>") end
+  elseif cmd == "busy" then RUK.ToggleBusy()
   elseif cmd == "always" then RUK.db.always = not RUK.db.always; RUK.Refresh()
   elseif cmd == "peek" then
     if rest == "alt" or rest == "ctrl" or rest == "shift" or rest == "none" then RUK.db.peek = rest end
@@ -74,5 +75,5 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   elseif cmd == "sound" then RUK.db.sound = not RUK.db.sound
   elseif cmd == "reset" then
     if InCombatLockdown() then RUK.Print("not in combat") else RUK.db.frames = {}; RUK.MakeMovable(RUK.ring, "ring", 0, -200) end
-  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||reset||probe") end -- || prints one pipe
+  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||busy||reset||probe") end -- || prints one pipe
 end

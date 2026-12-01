@@ -117,10 +117,10 @@ Two notes on this code:
 - [x] Deploy exits 0–7.
 
 #### Manual
-- [ ] The user runs `/ruk probe lock` next to a Ratchet ship chest. Within 60 s they target it, hover it and open it with Pick Lock.
-- [ ] They repeat the same steps at a footlocker (Zoram or Stonetalon), if their skill allows.
-- [ ] With a lockbox in bags, `/ruk probe lock` prints a `bag <id>` line containing "Lockpicking".
-- [ ] `probe-results.md` is written with its Decisions block. **Stop here.** Phases 4 and 5 read these decisions.
+- [x] The user runs `/ruk probe lock` next to a Ratchet ship chest. Within 60 s they target it, hover it and open it with Pick Lock.
+- [ ] They repeat the same steps at a footlocker (Zoram or Stonetalon), if their skill allows. (not run)
+- [ ] With a lockbox in bags, `/ruk probe lock` prints a `bag <id>` line containing "Lockpicking". (not run: plan default pattern kept)
+- [x] `probe-results.md` is written with its Decisions block. **Stop here.** Phases 4 and 5 read these decisions.
 
 ---
 
@@ -297,9 +297,9 @@ The existing Phase 5 `LockText` assertions keep passing, because the new argumen
 
 ### Verification
 #### Automated
-- [ ] Tests print `all tests passed`.
-- [ ] Lint shows no errors.
-- [ ] Deploy exits 0–7.
+- [x] Tests print `all tests passed`.
+- [x] Lint shows no errors.
+- [x] Deploy exits 0–7.
 
 #### Manual
 - [ ] Line2 reads `Lockpicking N/M · <spot for your bracket>`. Peek with Alt if the ring is hidden.

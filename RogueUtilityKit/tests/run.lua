@@ -110,4 +110,26 @@ local lockTracked = false
 for _, id in ipairs(RUK.DATA.extraTracked) do if id == 6712 then lockTracked = true end end
 eq(lockTracked, true, "lockboxes are tracked for bag refresh")
 
+-- P2 Phase 2: route + busy
+local Rt = RUK.DATA.route
+local sp = RUK.RouteSpot(Rt, 1, {}, 0); eq(sp.key, "ratchet", "route 1")
+sp = RUK.RouteSpot(Rt, 149, {}, 0); eq(sp.key, "wsmine", "route 149")
+sp = RUK.RouteSpot(Rt, 150, {}, 0); eq(sp.key, "angorup", "route 150 boundary")
+sp = RUK.RouteSpot(Rt, 300, {}, 0); eq(sp.key, "shadowforge", "route 300")
+eq(RUK.RouteSpot(Rt, 0, {}, 0), nil, "route below 1")
+eq(RUK.RouteSpot(Rt, nil, {}, 0), nil, "route no skill")
+local sk, allb
+sp, sk = RUK.RouteSpot(Rt, 80, { zoram = 100 }, 50); eq(sp.key, "windshear", "busy -> alt"); eq(sk.key, "zoram", "skipped")
+sp = RUK.RouteSpot(Rt, 80, { zoram = 100 }, 200); eq(sp.key, "zoram", "busy expired")
+sp, _, allb = RUK.RouteSpot(Rt, 210, { slaglow = 100 }, 0); eq(sp, nil, "all busy"); eq(allb, true, "all busy flag")
+local bz = RUK.BusyPrune({ zoram = 100, slagup = 100, old = 1 }, 50, 1440, Rt)
+eq(bz.zoram, 100, "prune keeps same map"); eq(bz.slagup, nil, "prune other map"); eq(bz.old, nil, "prune expired")
+local SK = { level = 80, max = 150 }
+eq(RUK.LockText(SK, nil, { name = "B" }, { name = "A" }, false), "Lockpicking 80/150 · A (busy: try B)", "text busy")
+eq(RUK.LockText(SK, nil, { name = "B" }), "Lockpicking 80/150 · B", "text spot")
+eq(RUK.LockText(SK, nil, nil, { name = "A" }, true), "Lockpicking 80/150 · A (all busy)", "text all busy")
+for _, b in ipairs(Rt) do for _, s in ipairs(b.spots) do
+  if s.map then eq(s.x > 0 and s.x < 1 and s.y > 0 and s.y < 1, true, "spot coords " .. s.key) end
+end end
+
 print("all tests passed")
