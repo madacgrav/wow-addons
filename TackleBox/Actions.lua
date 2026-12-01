@@ -104,7 +104,7 @@ local function Apply()
         b:SetAttribute("type", "macro"); b:SetAttribute("macrotext", a.macro or ("/equip item:" .. a.item))
       elseif key == "lure" then
         -- use the lure, then put it on the main-hand slot (16 = the equipped pole)
-        b:SetAttribute("type", "macro"); b:SetAttribute("macrotext", "/use item:" .. a.item .. "\n/use 16")
+        b:SetAttribute("type", "macro"); b:SetAttribute("macrotext", a.macro)
       elseif key == "camp" and a.action == "craft" then
         -- probe run 7: /cast and type=spell do not craft; DATA.campCraftMethod "window" opens Fishing to press Create
         b:SetAttribute("type", nil)
@@ -123,7 +123,7 @@ local function Apply()
       end
       b.icon:SetTexture(a.item and C_Item.GetItemIconByID(a.item) or a.icon)
       b.icon:SetDesaturated(a.usable == false); b.icon:SetAlpha(a.usable == false and 0.5 or 1)
-      b.count:SetText(a.item and key ~= "pole" and C_Item.GetItemCount(a.item) or "")
+      b.count:SetText(a.item and key ~= "pole" and not a.slot and C_Item.GetItemCount(a.item) or "") -- equipped items aren't counted
       if b.cd then
         local cd = a.action == "cooldown" and TB.campCD
         if cd then b.cd:SetCooldown(cd[1], cd[2]) else b.cd:Clear() end
@@ -190,11 +190,18 @@ table.insert(TB.refreshers, function()
       A.pole = { item = w.mh.id, weapons = true, macro = TB.WeaponsMacro(mh, oh), usable = not missing,
         need = missing and ((TB.ItemName(missing.id)) .. " not in bags") or nil }
     end
-    local counts = {}
-    for _, l in ipairs(TB.DATA.lures) do counts[l.id] = C_Item.GetItemCount(l.id) end
-    -- 1st return of GetWeaponEnchantInfo: the main hand already has a temp enchant (a lure)
-    local lure, ok, req = TB.PickLure(TB.DATA.lures, counts, (GetWeaponEnchantInfo()), TB.skill and TB.skill.level)
-    if lure then A.lure = { item = lure, usable = ok, need = not ok and ("Requires Fishing " .. req) or nil } end
+    local counts, byId = {}, {}
+    for _, l in ipairs(TB.DATA.lures) do
+      byId[l.id] = l
+      counts[l.id] = l.slot and (GetInventoryItemID("player", l.slot) == l.id and 1 or 0) or C_Item.GetItemCount(l.id)
+    end
+    -- 1st return of GetWeaponEnchantInfo: the main hand already has a temp enchant (a lure); "always" ignores it
+    local lured = TB.db.lureMode ~= "always" and (GetWeaponEnchantInfo())
+    local lure, ok, req = TB.PickLure(TB.DATA.lures, counts, lured, TB.skill and TB.skill.level)
+    if lure then
+      A.lure = { item = lure, slot = byId[lure].slot, macro = TB.LureMacro(byId[lure]), usable = ok,
+        need = not ok and ("Requires Fishing " .. req) or nil }
+    end
   end
 
   local ww, wcounts, active = TB.DATA.waterWalk, {}, false

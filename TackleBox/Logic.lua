@@ -210,6 +210,9 @@ function TB.PickLure(lures, counts, lureActive, skill)
   if locked then return locked.id, false, locked.req end
 end
 
+-- bag lure: use the item; slot lure (the hat): use the equipped slot. Then /use 16 puts it on the pole.
+function TB.LureMacro(l) return (l.slot and ("/use " .. l.slot) or ("/use item:" .. l.id)) .. "\n/use 16" end
+
 -- bag entry for a remembered weapon: exact link first (same enchant/suffix), then any copy by id
 function TB.FindWeapon(items, want)
   if not want then return nil end

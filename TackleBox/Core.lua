@@ -17,7 +17,7 @@ end)
 -- version 2: pools/pins/detect added; nothing to convert from v1, MergeDefaults fills them. Bump + migrate here on schema change.
 -- pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
 local DEFAULTS = { version = 2, locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
-  pools = {}, pins = { map = true, minimap = true }, detect = true, lureAlert = true }
+  pools = {}, pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing" }
 local CHAR_DEFAULTS = { catches = {} }
 
 TB.On("ADDON_LOADED", function(name)
@@ -483,5 +483,8 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "unbind" then
     if InCombatLockdown() then TB.Print("can't change the cast key in combat")
     else TB.db.castKey = nil; TB.BindCast(); TB.Print("cast key cleared") end
-  else TB.Print("/tb show||hide||lock||reset||probe||flash||lure||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
+  elseif cmd == "luremode" then
+    TB.db.lureMode = TB.db.lureMode == "always" and "missing" or "always"; TB.Refresh()
+    TB.Print("lure button: " .. (TB.db.lureMode == "always" and "always shown" or "only when no lure is on"))
+  else TB.Print("/tb show||hide||lock||reset||probe||flash||lure||luremode||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
 end

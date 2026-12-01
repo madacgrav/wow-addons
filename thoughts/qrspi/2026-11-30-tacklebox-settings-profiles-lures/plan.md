@@ -12,6 +12,8 @@ robocopy "D:\Source\wow-addons\TackleBox" "C:\Program Files (x86)\World of Warcr
 
 ## Phase 1: Recast window for got-away
 
+> **Reverted 2026-11-30 (d7ba3aa), dropped for now.** In game, the build with this phase made the one-key reel recast instead of looting; restoring the 1.4.0 code fixed it. The user deprioritised the got-away change. Later phases skip `recastWindow`: no DEFAULTS key, no "Got away" options group, no `/tb recast`, no changelog/README lines for it.
+
 ### Changes
 
 #### 1. `TackleBox/Logic.lua` (modify `TB.IsMiss`, line 146-149)
@@ -154,8 +156,8 @@ Not added: "Secret" Bait (+25, 10 min per guides). No item ID was found. Confirm
 
 ### Verification
 #### Automated
-- [ ] `lua TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] The `real data: 13 starter zones` test (run.lua:39) still passes with 8 lures
+- [x] `lua TackleBox/tests/run.lua` prints `all tests passed`
+- [x] The `real data: 13 starter zones` test (run.lua:39) still passes with 8 lures
 
 #### Manual (after deploy)
 - [ ] With Camper's Lure and Nightcrawlers in bags at skill 50 or more, the lure button shows Camper's Lure, and a click applies it.

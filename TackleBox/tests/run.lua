@@ -95,6 +95,15 @@ local lid, ok, req = TB.PickLure(LL, { [3] = 1, [2] = 1 }, false, 5)
 eq(lid, 3, "locked: lowest requirement"); eq(ok, false, "locked flag"); eq(req, 50, "locked req")
 eq(TB.PickLure(LL, { [1] = 5 }, true, 300), nil, "lure already on pole")
 eq(TB.PickLure(LL, {}, false, 300), nil, "no lures")
+eq(TB.PickLure(TB.DATA.lures, { [259846] = 1, [6529] = 3 }, false, 0), 259846, "hat wins the +25 tie")
+eq(TB.PickLure(TB.DATA.lures, { [6530] = 1, [291005] = 1 }, false, 50), 291005, "Camper's beats Nightcrawlers")
+eq(TB.PickLure(TB.DATA.lures, { [291005] = 1 }, false, 10), 291005, "Camper's locked below 50")
+eq(TB.LureMacro({ id = 6529 }), "/use item:6529\n/use 16", "bag lure macro")
+eq(TB.LureMacro({ id = 259846, slot = 1 }), "/use 1\n/use 16", "hat macro")
+for i, l in ipairs(TB.DATA.lures) do
+  assert(l.id and l.name and l.bonus and l.req, "lure data " .. i)
+  assert(i == 1 or TB.DATA.lures[i - 1].bonus <= l.bonus, "lures sorted by bonus at " .. i)
+end
 
 -- Zone line
 local ZD, LD = TB.DATA.zones, TB.DATA.lures
