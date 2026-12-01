@@ -888,10 +888,10 @@ eq(cr[1].obj, 6, "chests sorted by req"); eq(cr[2].pins, 2, "pin tally"); eq(cr[
 - [x] Deploy exits 0–7.
 
 #### Manual
-- [ ] `/ruk picks` and a plain click on line2 both open the window. Escape closes it, and its position survives `/reload`.
-- [ ] Route tab: the current bracket is highlighted. Clicking a row sets a waypoint; Alt-click marks it busy, it turns red, and line2 updates.
-- [ ] Boxes tab: with a lockbox in bags, its row shows "N in bags · tooltip ✓" and the tooltip's skill value.
-- [ ] Chests tab: one row per chest type and zone, and the confirmed count matches the gold pins.
+- [x] `/ruk picks` and a plain click on line2 both open the window. Escape closes it, and its position survives `/reload`.
+- [x] Route tab: the current bracket is highlighted. Clicking a row sets a waypoint; Alt-click marks it busy, it turns red, and line2 updates.
+- [x] Boxes tab: with a lockbox in bags, its row shows "N in bags · tooltip ✓" and the tooltip's skill value.
+- [x] Chests tab: one row per chest type and zone, and the confirmed count matches the gold pins.
 
 ---
 
@@ -931,13 +931,14 @@ eq(cr[1].obj, 6, "chests sorted by req"); eq(cr[2].pins, 2, "pin tally"); eq(cr[
 
 #### 3. Tag
 After the user approves the in-game check: `git tag ruk-v0.2.0`. Push only if the user asks.
+**Implementation note:** the RUK README says CI creates the `ruk-v` release from the toc version when the change reaches `main`. No manual tag is needed; merging the PR releases 0.2.0.
 
 ### Verification
 #### Automated
-- [ ] Tests print `all tests passed`.
-- [ ] Lint shows no errors.
-- [ ] Deploy exits 0–7.
-- [ ] `grep -n "0.2.0" RogueUtilityKit/RogueUtilityKit.toc RogueUtilityKit/CHANGELOG.md` finds both.
+- [x] Tests print `all tests passed`.
+- [x] Lint shows no errors.
+- [x] Deploy exits 0–7.
+- [x] `grep -n "0.2.0" RogueUtilityKit/RogueUtilityKit.toc RogueUtilityKit/CHANGELOG.md` finds both.
 
 #### Manual
 - [ ] Settings → Lockpicking: both pin checkboxes toggle immediately. The grey-offset change retints pins. The Lock window button opens the window.
