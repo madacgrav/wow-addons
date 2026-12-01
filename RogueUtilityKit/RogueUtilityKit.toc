@@ -1,15 +1,22 @@
 ## Interface: 16001
 ## Title: Rogue Utility Kit
 ## Notes: Poison coats, kit check and lockpicking for WoW Forever rogues.
-## Version: 0.1.0
+## Version: 0.2.0
 ## IconTexture: Interface\Icons\Ability_Rogue_DualWeild
 ## SavedVariables: RogueUtilityKitDB
 ## SavedVariablesPerCharacter: RogueUtilityKitCharDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 
 Data.lua
 Logic.lua
 Core.lua
 UI.lua
 Coats.lua
+Map.lua
+Lock.lua
 Settings.lua
 Probe.lua

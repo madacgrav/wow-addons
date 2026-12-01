@@ -32,7 +32,7 @@ end
 
 local function Build()
   win = CreateFrame("Frame", "RUKSettings", UIParent, "BackdropTemplate")
-  win:SetSize(340, 490); win:SetFrameStrata("DIALOG")
+  win:SetSize(340, 570); win:SetFrameStrata("DIALOG")
   RUK.Skin(win, "Rogue Utility Kit", { close = true })
   RUK.MakeMovable(win, "settings", 280, 0, true)
   tinsert(UISpecialFrames, "RUKSettings") -- Escape closes it
@@ -92,7 +92,20 @@ local function Build()
     function() return RUK.db.peek end, function(v) Run("peek " .. v) end)
   Labeled("Peek key", peek)
   dds[#dds + 1] = peek
+  y = y - 72
+
+  RUK.Header(win, "Lockpicking", 16, y, 308)
+  checks[#checks + 1] = Check(win, "Map pins", 16, y - 14, function() return RUK.db.pins.map end,
+    function(on) if on ~= RUK.db.pins.map then Run("pins map") end end)
+  checks[#checks + 1] = Check(win, "Minimap pins", 172, y - 14, function() return RUK.db.pins.minimap end,
+    function(on) if on ~= RUK.db.pins.minimap then Run("pins minimap") end end)
+  local grey = Dropdown(win, 260, y - 42, 70, { 65, 80, 100 }, { [65] = "+65", [80] = "+80", [100] = "+100" },
+    function() return RUK.db.greyOffset end, function(v) Run("set grey " .. v) end)
+  Labeled("Pins grey at skill", grey)
+  dds[#dds + 1] = grey
+
   RUK.Button(win, "Reset position", 130, function() Run("reset") end):SetPoint("BOTTOMLEFT", 16, 14)
+  RUK.Button(win, "Lock window", 110, function() Run("picks") end):SetPoint("BOTTOMRIGHT", -16, 14)
 
   function win:Sync()
     for _, cb in ipairs(checks) do cb:Sync() end

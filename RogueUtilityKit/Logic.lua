@@ -142,9 +142,148 @@ function RUK.PickBox(items, boxes, skill)
   return pick, nextReq
 end
 
-function RUK.LockText(skill, nextReq)
+-- busy = { [spotKey] = expiry }
+function RUK.BusyActive(busy, key, now) return busy[key] ~= nil and busy[key] > now end
+
+-- drop expired flags and flags for spots on another map (leaving the zone clears them)
+function RUK.BusyPrune(busy, now, mapID, route)
+  local spotMap = {}
+  for _, b in ipairs(route) do for _, s in ipairs(b.spots) do spotMap[s.key] = s.map end end
+  for k, t in pairs(busy) do
+    if t <= now or (mapID and spotMap[k] and spotMap[k] ~= mapID) then busy[k] = nil end
+  end
+  return busy
+end
+
+-- highest bracket with req <= skill; first spot not busy. Returns spot, skipped (first busy one), allBusy
+function RUK.RouteSpot(route, skill, busy, now)
+  if not skill then return nil end
+  local bracket
+  for _, b in ipairs(route) do if b.req <= skill then bracket = b end end
+  if not bracket then return nil end
+  local skipped
+  for _, s in ipairs(bracket.spots) do
+    if RUK.BusyActive(busy, s.key, now) then skipped = skipped or s else return s, skipped, false end
+  end
+  return nil, skipped, true
+end
+
+-- stable pin identity: seeded = obj:map:index; learned = obj:map:x:y (3 dp)
+function RUK.PinKey(obj, map, i) return obj .. ":" .. map .. ":" .. i end
+function RUK.LearnedKey(obj, map, x, y) return string.format("%d:%d:%.3f:%.3f", obj, map, x, y) end
+
+-- obj -> { name, req } from the seed (learned pins and the Chests tab)
+function RUK.ChestNames(chests)
+  local t = {}
+  for _, c in ipairs(chests) do t[c.obj] = t[c.obj] or { name = c.name, req = c.req } end
+  return t
+end
+
+-- seeded list + learned table -> flat pin list { key, obj, name, req, map, x, y, learned }
+function RUK.AllPins(chests, learned, names)
+  local out = {}
+  for _, c in ipairs(chests) do
+    for i, p in ipairs(c.pts) do
+      out[#out + 1] = { key = RUK.PinKey(c.obj, c.map, i), obj = c.obj, name = c.name, req = c.req, map = c.map, x = p[1], y = p[2] }
+    end
+  end
+  for key, l in pairs(learned or {}) do
+    local n = names[l.obj] or {}
+    out[#out + 1] = { key = key, obj = l.obj, name = n.name or "Locked chest", req = n.req or 1, map = l.map, x = l.x, y = l.y, learned = true }
+  end
+  return out
+end
+
+-- red: can't open yet; grey: no skill-ups (offset is a setting: +65..+100 unsettled); confirmed = gold icon
+function RUK.PinStyle(req, skill, greyOffset, confirmed)
+  local s = { icon = confirmed and "Interface\\Icons\\INV_Misc_Lockbox_1" or "Interface\\Icons\\INV_Box_02",
+    desat = not confirmed, r = 1, g = 1, b = 1 }
+  if skill and req > skill then s.r, s.g, s.b = 1, 0.25, 0.25
+  elseif skill and skill >= req + greyOffset then s.r, s.g, s.b = 0.55, 0.55, 0.55 end
+  return s
+end
+
+-- yards between two zone-fraction points on a w x h yard map; nil when the size is unknown
+function RUK.Yards(x1, y1, x2, y2, w, h)
+  if not (w and h) or w == 0 then return nil end
+  local dx, dy = (x2 - x1) * w, (y2 - y1) * h
+  return math.sqrt(dx * dx + dy * dy)
+end
+
+-- nearest unconfirmed pin on map within maxYd; obj narrows to that chest type when known
+function RUK.NearestPin(pins, confirmed, map, x, y, w, h, maxYd, obj)
+  local best, bestD
+  for _, p in ipairs(pins) do
+    if p.map == map and not confirmed[p.key] and (not obj or p.obj == obj) then
+      local d = RUK.Yards(x, y, p.x, p.y, w, h)
+      if d and d <= maxYd and (not bestD or d < bestD) then best, bestD = p, d end
+    end
+  end
+  return best and best.key, bestD
+end
+
+-- object ID from a GameObject GUID: "GameObject-0-<server>-<instance>-<zone>-<objID>-<spawn>"
+function RUK.ObjFromGUID(guid)
+  if type(guid) ~= "string" then return nil end
+  local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+  return kind == "GameObject" and tonumber(id) or nil
+end
+
+-- "Requires Lockpicking (175)" -> 175; locale-proof fallback: any "(N)" on a line naming the skill
+function RUK.ParseLockReq(text, skillName)
+  if type(text) ~= "string" then return nil end
+  local n = text:match("Lockpicking %((%d+)%)")
+  if not n and skillName and text:find(skillName, 1, true) then n = text:match("%((%d+)%)") end
+  return tonumber(n)
+end
+function RUK.BoxReq(id, lockReq, boxes) return lockReq[id] or boxes[id] end
+
+-- Route tab: one row per bracket; current = the bracket the skill is in
+function RUK.RouteRows(route, skill, busy, now)
+  local rows, cur = {}, nil
+  for i, b in ipairs(route) do if skill and b.req <= skill then cur = i end end
+  for i, b in ipairs(route) do
+    local spots = {}
+    for _, s in ipairs(b.spots) do spots[#spots + 1] = { spot = s, busy = RUK.BusyActive(busy, s.key, now) } end
+    rows[#rows + 1] = { req = b.req, spots = spots, current = i == cur }
+  end
+  return rows
+end
+
+-- Boxes tab: sorted by req then id; src "tooltip" when read from a bag tooltip
+function RUK.BoxRows(boxes, lockReq, counts)
+  local rows = {}
+  for id, req in pairs(boxes) do
+    rows[#rows + 1] = { id = id, req = lockReq[id] or req, src = lockReq[id] and "tooltip" or "Classic", count = counts[id] or 0 }
+  end
+  table.sort(rows, function(a, b) if a.req ~= b.req then return a.req < b.req end return a.id < b.id end)
+  return rows
+end
+
+-- Chests tab: one row per object per map, with pin and confirmed tallies
+function RUK.ChestRows(pins, confirmed)
+  local rows, idx = {}, {}
+  for _, p in ipairs(pins) do
+    local k = p.obj .. ":" .. p.map
+    local r = idx[k]
+    if not r then
+      r = { obj = p.obj, name = p.name, req = p.req, map = p.map, pins = 0, confirmed = 0 }
+      idx[k] = r; rows[#rows + 1] = r
+    end
+    r.pins = r.pins + 1
+    if confirmed[p.key] then r.confirmed = r.confirmed + 1 end
+  end
+  table.sort(rows, function(a, b) if a.req ~= b.req then return a.req < b.req end return a.map < b.map end)
+  return rows
+end
+
+-- a route spot takes line2's place; "next box needs" moves to the Lockbox tooltip
+function RUK.LockText(skill, nextReq, spot, skipped, allBusy)
   if not skill then return "" end
   local s = "Lockpicking " .. skill.level .. "/" .. skill.max
+  if allBusy then return s .. " · " .. skipped.name .. " (all busy)" end
+  if spot and skipped then return s .. " · " .. skipped.name .. " (busy: try " .. spot.name .. ")" end
+  if spot then return s .. " · " .. spot.name end
   if nextReq then s = s .. " · next box needs " .. nextReq end
   return s
 end

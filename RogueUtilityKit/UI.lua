@@ -211,6 +211,17 @@ table.insert(RUK.inits, function()
   f.core:SetScript("OnDragStop", function() f:GetScript("OnDragStop")(f) end)
   f.line1 = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f.line1:SetPoint("BOTTOM", 0, 18)
   f.line2 = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f.line2:SetPoint("BOTTOM", 0, 4)
+  -- plain button over line2: Alt-click flags the suggested spot busy; plain click opens the Lock window
+  local l2 = CreateFrame("Button", "RUKLine2", f)
+  l2:SetPoint("BOTTOM", 0, 0); l2:SetSize(size, 16); l2:RegisterForClicks("LeftButtonUp")
+  l2:SetScript("OnClick", function()
+    if IsAltKeyDown() then RUK.ToggleBusy() elseif RUK.ToggleLock then RUK.ToggleLock() end
+  end)
+  RUK.AttachTooltip(l2, function()
+    GameTooltip:AddLine("Lockpicking route")
+    if RUK.spot then GameTooltip:AddLine(RUK.spot.name, 1, 1, 1) end
+    GameTooltip:AddLine("Click: Lock window   Alt-click: spot busy", 0.7, 0.7, 0.7)
+  end)
   f.icons = {}
   RUK.ring = f
   RUK.MakeMovable(f, "ring", 0, -200)
@@ -342,6 +353,7 @@ table.insert(RUK.inits, function()
   RUK.AttachTooltip(lb, function()
     local box = RUK.pick
     if box then GameTooltip:SetBagItem(box.bag, box.slot) else GameTooltip:AddLine("No lockbox you can open") end
+    if RUK.nextReq then GameTooltip:AddLine("Next box needs " .. RUK.nextReq, 0.7, 0.7, 0.7) end
     GameTooltip:AddLine("Click: Pick Lock", 0.4, 1, 0.4)
     if RUK.CONST.pickForm == "cast" then GameTooltip:AddLine("then click the box in your bags", 0.7, 0.7, 0.7) end
   end)

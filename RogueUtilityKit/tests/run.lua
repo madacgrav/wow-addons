@@ -110,4 +110,75 @@ local lockTracked = false
 for _, id in ipairs(RUK.DATA.extraTracked) do if id == 6712 then lockTracked = true end end
 eq(lockTracked, true, "lockboxes are tracked for bag refresh")
 
+-- P2 Phase 2: route + busy
+local Rt = RUK.DATA.route
+local sp = RUK.RouteSpot(Rt, 1, {}, 0); eq(sp.key, "ratchet", "route 1")
+sp = RUK.RouteSpot(Rt, 149, {}, 0); eq(sp.key, "wsmine", "route 149")
+sp = RUK.RouteSpot(Rt, 150, {}, 0); eq(sp.key, "angorup", "route 150 boundary")
+sp = RUK.RouteSpot(Rt, 300, {}, 0); eq(sp.key, "shadowforge", "route 300")
+eq(RUK.RouteSpot(Rt, 0, {}, 0), nil, "route below 1")
+eq(RUK.RouteSpot(Rt, nil, {}, 0), nil, "route no skill")
+local sk, allb
+sp, sk = RUK.RouteSpot(Rt, 80, { zoram = 100 }, 50); eq(sp.key, "windshear", "busy -> alt"); eq(sk.key, "zoram", "skipped")
+sp = RUK.RouteSpot(Rt, 80, { zoram = 100 }, 200); eq(sp.key, "zoram", "busy expired")
+sp, _, allb = RUK.RouteSpot(Rt, 210, { slaglow = 100 }, 0); eq(sp, nil, "all busy"); eq(allb, true, "all busy flag")
+local bz = RUK.BusyPrune({ zoram = 100, slagup = 100, old = 1 }, 50, 1440, Rt)
+eq(bz.zoram, 100, "prune keeps same map"); eq(bz.slagup, nil, "prune other map"); eq(bz.old, nil, "prune expired")
+local SK = { level = 80, max = 150 }
+eq(RUK.LockText(SK, nil, { name = "B" }, { name = "A" }, false), "Lockpicking 80/150 · A (busy: try B)", "text busy")
+eq(RUK.LockText(SK, nil, { name = "B" }), "Lockpicking 80/150 · B", "text spot")
+eq(RUK.LockText(SK, nil, nil, { name = "A" }, true), "Lockpicking 80/150 · A (all busy)", "text all busy")
+for _, b in ipairs(Rt) do for _, s in ipairs(b.spots) do
+  if s.map then eq(s.x > 0 and s.x < 1 and s.y > 0 and s.y < 1, true, "spot coords " .. s.key) end
+end end
+
+-- P2 Phase 3: pins
+eq(RUK.PinKey(179486, 1442, 3), "179486:1442:3", "pin key")
+eq(RUK.LearnedKey(179486, 1442, 0.12345, 0.5), "179486:1442:0.123:0.500", "learned key")
+local ps = RUK.PinStyle(225, 200, 100, false); eq(ps.r, 1, "red r"); eq(ps.g, 0.25, "red g"); eq(ps.desat, true, "reported desat")
+ps = RUK.PinStyle(70, 200, 100, true); eq(ps.g, 0.55, "grey"); eq(ps.desat, false, "confirmed colour")
+ps = RUK.PinStyle(150, 200, 100, false); eq(ps.g, 1, "normal")
+local nPins, names = 0, RUK.ChestNames(RUK.DATA.chests)
+for _, c in ipairs(RUK.DATA.chests) do
+  eq(type(c.obj) == "number" and type(c.req) == "number" and type(c.map) == "number" and #c.pts > 0, true, "chest row " .. tostring(c.obj))
+  for _, p in ipairs(c.pts) do eq(p[1] > 0 and p[1] < 1 and p[2] > 0 and p[2] < 1, true, "chest coords " .. c.obj) end
+  nPins = nPins + #c.pts
+end
+eq(nPins, 138, "seeded pin count")
+local allp = RUK.AllPins(RUK.DATA.chests, { ["179486:1442:0.500:0.500"] = { obj = 179486, map = 1442, x = 0.5, y = 0.5 } }, names)
+eq(#allp, nPins + 1, "all pins incl learned"); eq(allp[#allp].learned, true, "learned flag"); eq(allp[#allp].req, 70, "learned req from seed")
+local seen = {}
+for _, p in ipairs(allp) do eq(seen[p.key], nil, "unique pin key " .. p.key); seen[p.key] = true end
+
+-- P2 Phase 4: confirm on open
+eq(RUK.Yards(0, 0, 0.1, 0, 1000, 1000), 100, "yards x")
+eq(RUK.Yards(0, 0, 0, 0, nil, nil), nil, "yards no size")
+local tp = { { key = "a", obj = 1, map = 9, x = 0.500, y = 0.500 }, { key = "b", obj = 2, map = 9, x = 0.505, y = 0.500 },
+  { key = "c", obj = 1, map = 8, x = 0.5, y = 0.5 } }
+eq((RUK.NearestPin(tp, {}, 9, 0.501, 0.5, 1000, 1000, 10)), "a", "nearest in range")
+eq((RUK.NearestPin(tp, {}, 9, 0.6, 0.5, 1000, 1000, 10)), nil, "out of range")
+eq((RUK.NearestPin(tp, { a = {} }, 9, 0.501, 0.5, 1000, 1000, 10)), "b", "skips confirmed")
+eq((RUK.NearestPin(tp, {}, 9, 0.501, 0.5, 1000, 1000, 10, 2)), "b", "obj filter")
+eq((RUK.NearestPin(tp, {}, 9, 0.5, 0.5, nil, nil, 10)), nil, "no zone size")
+eq(RUK.ObjFromGUID("GameObject-0-1234-0-12-179486-0000ABCD"), 179486, "guid obj")
+eq(RUK.ObjFromGUID("Creature-0-1234-0-12-3100-0000ABCD"), nil, "guid creature")
+eq(RUK.ObjFromGUID(nil), nil, "guid nil")
+eq(RUK.DATA.openSpells[1804], true, "pick lock opens chests")
+
+-- P2 Phase 5: tooltip lockboxes + Lock window rows
+eq(RUK.ParseLockReq("Requires Lockpicking (175)", "Lockpicking"), 175, "parse req")
+eq(RUK.ParseLockReq("Schlossknacken benötigt (175)", "Schlossknacken"), 175, "parse req locale fallback")
+eq(RUK.ParseLockReq("Locked", "Lockpicking"), nil, "parse no req")
+eq(RUK.ParseLockReq(nil, "Lockpicking"), nil, "parse nil")
+eq(RUK.BoxReq(5759, { [5759] = 200 }, RUK.DATA.lockboxes), 200, "tooltip wins")
+eq(RUK.BoxReq(5759, {}, RUK.DATA.lockboxes), 225, "classic fallback")
+local br = RUK.BoxRows({ [1] = 50, [2] = 10, [3] = 50 }, { [3] = 40 }, { [2] = 4 })
+eq(br[1].id, 2, "boxes sorted"); eq(br[1].count, 4, "box count"); eq(br[2].id, 3, "tooltip req re-sorts"); eq(br[2].src, "tooltip", "src")
+local rr = RUK.RouteRows(RUK.DATA.route, 160, { angorup = 999 }, 0)
+eq(rr[4].current, true, "current bracket"); eq(rr[4].spots[1].busy, true, "busy shown"); eq(rr[1].current, false, "not current")
+local cr = RUK.ChestRows({ { key = "x1", obj = 5, name = "A", req = 70, map = 9 }, { key = "x2", obj = 5, name = "A", req = 70, map = 9 },
+  { key = "y1", obj = 6, name = "B", req = 1, map = 9 } }, { x2 = {} })
+eq(cr[1].obj, 6, "chests sorted by req"); eq(cr[2].pins, 2, "pin tally"); eq(cr[2].confirmed, 1, "confirmed tally")
+eq(#RUK.ChestRows(RUK.AllPins(RUK.DATA.chests, {}, {}), {}) <= 20, true, "chests fit the 20-row window")
+
 print("all tests passed")

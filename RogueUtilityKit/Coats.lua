@@ -150,37 +150,69 @@ function RUK.ReadSkill()
 end
 
 -- locked boxes in bags: a known lockbox ID whose tooltip still reads Locked (probe R7: the line goes once picked)
+-- the same walk also reads "Requires Lockpicking (N)" into RUK.db.lockReq, overriding the Classic table
 local LOCKED_TEXT = _G.LOCKED or "Locked"
-local function IsLocked(bag, slot)
+local SKILL_NAME = _G.LOCKPICKING or "Lockpicking"
+local function IsLocked(bag, slot, id)
   local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(bag, slot)
   if not (tip and tip.lines) then return true end -- can't tell: assume locked
+  local locked = false
   for _, l in ipairs(tip.lines) do
-    if l.leftText == LOCKED_TEXT and not RUK.Secret(l.leftText) then return true end
+    local t = l.leftText
+    if t and not RUK.Secret(t) then
+      if t == LOCKED_TEXT then locked = true end
+      local n = RUK.ParseLockReq(t, SKILL_NAME)
+      if n and id then RUK.db.lockReq[id] = n end
+    end
   end
-  return false
+  return locked
 end
 function RUK.BagBoxes()
   local out = {}
   for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
     for slot = 1, C_Container.GetContainerNumSlots(bag) do
       local id = C_Container.GetContainerItemID(bag, slot)
-      if id and RUK.DATA.lockboxes[id] and IsLocked(bag, slot) then out[#out + 1] = { id = id, bag = bag, slot = slot } end
+      if id and RUK.DATA.lockboxes[id] and IsLocked(bag, slot, id) then out[#out + 1] = { id = id, bag = bag, slot = slot } end
     end
   end
   return out
 end
 
+RUK.busy = RUK.busy or {}
 function RUK.UpdateLock()
   RUK.skill = RUK.ReadSkill()
-  local pick, nextReq = RUK.PickBox(RUK.BagBoxes(), RUK.DATA.lockboxes, RUK.skill and RUK.skill.level or 0)
-  RUK.pick = pick
-  RUK.ring.line2:SetText(RUK.LockText(RUK.skill, nextReq))
+  local found = RUK.BagBoxes() -- fills lockReq first
+  local boxes = {}
+  for id in pairs(RUK.DATA.lockboxes) do boxes[id] = RUK.BoxReq(id, RUK.db.lockReq, RUK.DATA.lockboxes) end
+  local pick, nextReq = RUK.PickBox(found, boxes, RUK.skill and RUK.skill.level or 0)
+  RUK.pick, RUK.nextReq = pick, nextReq
+  local spot, skipped, allBusy = RUK.RouteSpot(RUK.DATA.route, RUK.skill and RUK.skill.level, RUK.busy, GetTime())
+  RUK.spot = spot or skipped
+  RUK.ring.line2:SetText(RUK.LockText(RUK.skill, nextReq, spot, skipped, allBusy))
   local b = RUK.ring.icons.Lockbox
   b.icon:SetTexture(pick and C_Item.GetItemIconByID(pick.id) or "Interface\\Icons\\INV_Misc_Lockbox_1")
   b.icon:SetDesaturated(not pick)
   if not InCombatLockdown() then b:SetAttribute("macrotext", RUK.PickMacro(RUK.CONST.pickForm, pick)) end
 end
 table.insert(RUK.refreshers, RUK.UpdateLock)
+
+-- key = spot key, or the current suggestion; session-only (expiry makes it disposable)
+function RUK.ToggleBusy(key)
+  key = key or (RUK.spot and RUK.spot.key)
+  if not key then return end
+  if RUK.BusyActive(RUK.busy, key, GetTime()) then RUK.busy[key] = nil
+  else RUK.busy[key] = GetTime() + RUK.CONST.busyMin * 60 end
+  RUK.Refresh()
+end
+RUK.On("ZONE_CHANGED_NEW_AREA", function()
+  RUK.BusyPrune(RUK.busy, GetTime(), C_Map.GetBestMapForUnit("player"), RUK.DATA.route); RUK.Refresh()
+end)
+-- expiry needs a redraw even when nothing else changes
+table.insert(RUK.inits, function()
+  C_Timer.NewTicker(30, function()
+    if next(RUK.busy) then RUK.BusyPrune(RUK.busy, GetTime(), nil, RUK.DATA.route); RUK.Refresh() end
+  end)
+end)
 RUK.On("SKILL_LINES_CHANGED", RUK.Refresh)
 -- a picked box keeps its item ID (bag counts don't change), so re-scan after our own casts, out of combat only
 RUK.On("UNIT_SPELLCAST_SUCCEEDED", function(u)

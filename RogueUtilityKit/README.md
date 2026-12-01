@@ -17,7 +17,7 @@ Rogue kit ring for WoW Forever. It watches the poison coat on each weapon, check
 A round rogue badge sits in the middle with buttons around it and two text lines underneath.
 
 - **Line 1:** each hand's coat with charges, or minutes left when the coat has no charge count, for example `MH Instant I 58 · OH Crippling I 24m`. Hands holding a shield, an off-hand item or a fishing pole are left out.
-- **Line 2:** `Lockpicking 135/135`, plus `next box needs N` when your bags hold a box above your skill.
+- **Line 2:** your Lockpicking skill and the spot to level it, for example `Lockpicking 80/150 · Zoram Strand`. **Alt-click** it when the spot is crowded: it reads `Zoram Strand (busy: try Windshear Crag)` until you Alt-click again, 30 minutes pass, or you leave the zone. A plain click opens the Lock window. The Lockbox button's tooltip says when your bags hold a box above your skill.
 
 The ring is **hidden while you are fully kitted**. It appears when a kit check fails, while you hold the peek key (Alt by default), or always with **Always show**. It never moves or hides in combat. When a coat runs low or drops off, red text ("MH poison low", "OH no poison") pulses above the ring's spot, in combat too, even while the ring is hidden. Shift-drag the badge to move the ring.
 
@@ -53,6 +53,24 @@ The game reports **one coat per hand**: the most recent one. Put the stone on fi
 
 The first time you apply a poison through a coat button, the addon learns its enchant ID, so the line names it from then on. Instant Poison I, Crippling Poison I and Rough Sharpening Stone are known from the start.
 
+## Lockpicking
+
+**Chest pins.** Footlockers and strongboxes from the Ratchet pirate ship to Tyr's Hand appear on the world map, and on the minimap for your current zone. Hover a pin for its name and required skill; click it for a waypoint.
+
+- **Reported** (faded): seeded location, not yet opened by you.
+- **Confirmed by you** (gold): you opened a chest with Pick Lock within 10 yards of it. Saved for all your characters.
+- **Red**: above your skill. **Grey**: no more skill-ups (setting: +65, +80 or +100 over the requirement; the real value is unsettled).
+
+The game does not say which chest you opened, so confirmation goes by position: picking a box from your bags while standing next to a chest also confirms that chest.
+
+**Lock window** (`/ruk picks`, or click line 2):
+
+| Tab | Shows |
+|---|---|
+| Route | Every skill bracket with its spots; yours is lit, busy ones are red. Click for a waypoint, Alt-click to mark busy |
+| Boxes | Each lockbox with its required skill and the source: **tooltip** (read from a box in your bags) or **Classic** |
+| Chests | Each chest type per zone with how many of its pins you have confirmed |
+
 ## Settings
 
 `/ruk` (or the minimap button) opens the window:
@@ -61,6 +79,7 @@ The first time you apply a poison through a coat button, the addon learns its en
 - **Right-click applies a stone.**
 - Warnings: coat minutes, coat charges, spare poisons, Flash Powder and Blinding Powder counts.
 - Ring: Always show, Sound on alert (off by default), Lock frames, Peek key, Reset position.
+- Lockpicking: Map pins, Minimap pins, the grey offset, and a Lock window button.
 
 Key bindings for the coat, Lockbox, Thistle Tea and Poisons buttons are under **Options > Keybindings > AddOns > Rogue Utility Kit**.
 
@@ -73,17 +92,20 @@ Key bindings for the coat, Lockbox, Thistle Tea and Poisons buttons are under **
 | `/ruk stone mh\|oh <sharpening\|weight>` | Stone type for a hand |
 | `/ruk stones` | Right-click stones on/off |
 | `/ruk ignore mh\|oh` | Don't warn for that hand on/off |
-| `/ruk set warnmin\|warncharges\|spare\|flash\|blinding <n>` | Warning thresholds (any number) |
+| `/ruk set warnmin\|warncharges\|spare\|flash\|blinding\|grey <n>` | Warning thresholds and pin grey offset (any number) |
+| `/ruk picks` | Lock window |
+| `/ruk busy` | Mark the suggested lockpicking spot busy, or clear it |
+| `/ruk pins map\|minimap` | Map or minimap chest pins on/off |
 | `/ruk always` | Always show the ring on/off |
 | `/ruk peek alt\|ctrl\|shift\|none` | Peek key |
 | `/ruk lock` | Lock frames on/off |
 | `/ruk sound` | Alert sound on/off |
 | `/ruk reset` | Reset the ring position |
-| `/ruk probe [combat\|coat mh\|coat oh\|pick\|poisons\|grace]` | Diagnostics (below) |
+| `/ruk probe [combat\|coat mh\|coat oh\|pick\|poisons\|grace\|lock]` | Diagnostics (below) |
 
 ## Probe
 
-`/ruk probe` prints what the client reports: every weapon-enchant value, Lockpicking skill, kit item IDs and their tooltip lines. The modes test one thing each: `combat` reads enchants after you enter combat, `coat mh|oh` and `pick` and `poisons` show a test button to click, and `grace` measures the login delay after a `/reload`. The last run is saved in `RogueUtilityKitDB.lastProbe`.
+`/ruk probe` prints what the client reports: every weapon-enchant value, Lockpicking skill, kit item IDs and their tooltip lines. The modes test one thing each: `combat` reads enchants after you enter combat, `coat mh|oh` and `pick` and `poisons` show a test button to click, `grace` measures the login delay after a `/reload`, and `lock` prints your map and target, then traces casts and loot for 60 seconds while you open a chest. The last run is saved in `RogueUtilityKitDB.lastProbe`.
 
 ## Notes
 
@@ -94,7 +116,14 @@ Key bindings for the coat, Lockbox, Thistle Tea and Poisons buttons are under **
 ## Data and credits
 
 - Lockbox skill table: GogoLoot (MIT), cross-checked against ConquestCapped's Forever lockpicking guide.
-- Reading Lockpicking skill through `C_SkillInfo` follows the approach of Lockbox Sparkles by jghost7 (MIT).
+- Chest object IDs, names and required skill: Lockbox Sparkles, Copyright (c) 2026 Josh McCann (jghost7), MIT. Reading Lockpicking skill through `C_SkillInfo` follows the same addon.
+- Chest coordinates: compiled from public data originally from QuestieDB, used to cross-check. Spots and alternatives follow Forever lockpicking guides (Warcraft Tavern, ConquestCapped, wow-professions).
+- Map pins: HereBeDragons by Nevcairiel (`Libs/HereBeDragons/LICENSE.txt`), with LibStub and CallbackHandler-1.0.
+
+## Companions
+
+- [Open Sesame](https://github.com/Gogo1951/Open-Sesame) opens unlocked boxes automatically.
+- [Kaydee's Pockets](https://www.curseforge.com/wow/addons/kaydees-pockets) shares pickpocket records with your group.
 - Poison item IDs are Classic IDs cross-checked against public databases.
 
 ## Development
