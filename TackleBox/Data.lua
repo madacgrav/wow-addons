@@ -27,11 +27,14 @@ TB.DATA = {
       "Western Plaguelands", "Eastern Plaguelands", "Mount Hyjal" } },
   },
   -- sorted by bonus; IDs from wago DB2 build 70450, bonuses from Forever guides (Classic values)
+  -- Forever additions web-sourced (Wowhead Forever), verify in game; slot = equipped inventory slot used instead of a bag item
   lures = {
     -- req = ItemSparse RequiredSkillRank on Fishing (356)
+    { id = 259846, name = "Wide-Brimmed Fishing Hat", bonus = 25, req = 0, slot = 1 }, -- before Shiny Bauble: free, wins the tie
     { id = 6529, name = "Shiny Bauble", bonus = 25, req = 0 },
     { id = 6530, name = "Nightcrawlers", bonus = 50, req = 50 },
     { id = 6811, name = "Aquadynamic Fish Lens", bonus = 50, req = 50 },
+    { id = 291005, name = "Camper's Lure", bonus = 60, req = 50 }, -- conjured, from the Fishing Hut; 5 min
     { id = 6532, name = "Bright Baubles", bonus = 75, req = 100 },
     { id = 7307, name = "Flesh Eating Worm", bonus = 75, req = 100 },
     { id = 6533, name = "Aquadynamic Fish Attractor", bonus = 100, req = 100 },

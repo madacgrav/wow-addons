@@ -36,7 +36,7 @@ function TB.Pins.Refresh()
   for i = 1, used do frames[i]:Hide() end
   used = 0
   local _, _, cur = TB.PlayerPos()
-  for map, list in pairs(TB.db.pools) do
+  for map, list in pairs(TB.global.pools) do
     for _, p in ipairs(list) do
       if TB.db.pins.map then Pins:AddWorldMapIconMap(TB.Pins, Fill(Acquire(), p), map, p.x, p.y, HBD_PINS_WORLDMAP_SHOW_PARENT) end
       if TB.db.pins.minimap and map == cur then Pins:AddMinimapIconMap(TB.Pins, Fill(Acquire(), p), map, p.x, p.y, false, false) end

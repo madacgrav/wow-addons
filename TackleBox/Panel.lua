@@ -21,14 +21,17 @@ local QUIPS = { "Tight lines!", "Patience is the best bait.", "The big one's sti
 
 -- 1x1 anchor that the panel and the action bar both hang off. The secure bar anchors here, never to the panel:
 -- anchoring a secure frame to the panel would make the panel protected in combat (no tab switches, no resize).
+function TB.PlaceDock()
+  local d, pos = TB.Dock(), TB.db.frames.dock
+  d:ClearAllPoints()
+  if pos then d:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else d:SetPoint("TOPLEFT", UIParent, "CENTER", 140, 150) end
+end
 function TB.Dock()
   if TB.dock then return TB.dock end
-  local d = CreateFrame("Frame", "TBDock", UIParent)
-  d:SetSize(1, 1); d:SetMovable(true)
-  local pos = TB.db.frames.dock
-  if pos then d:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4]) else d:SetPoint("TOPLEFT", UIParent, "CENTER", 140, 150) end
-  TB.dock = d
-  return d
+  TB.dock = CreateFrame("Frame", "TBDock", UIParent)
+  TB.dock:SetSize(1, 1); TB.dock:SetMovable(true)
+  TB.PlaceDock()
+  return TB.dock
 end
 
 -- shift-dragging any docked frame moves the whole dock
@@ -380,7 +383,7 @@ table.insert(TB.sections, { key = "spots", title = "Best spots", tab = "Spots", 
   -- learned pools on this map first (nearest first, click sets a waypoint), then the best zones for your skill
   local rows = {}
   local x, y, map = TB.PlayerPos()
-  local list, w, h = map and TB.db.pools[map], nil, nil
+  local list, w, h = map and TB.global.pools[map], nil, nil
   if map then w, h = TB.HBD:GetZoneSize(map) end
   if not map then rows[#rows + 1] = { header = true, text = "No map position here" }
   elseif list and #list > 0 and w and w > 0 then
@@ -425,6 +428,7 @@ table.insert(TB.inits, function()
     local a, r = math.rad(TB.db.minimapAngle), Minimap:GetWidth() / 2 + 8
     b:ClearAllPoints(); b:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
   end
+  TB.PlaceMinimap = Place
   Place()
 
   b:RegisterForDrag("LeftButton")
@@ -440,12 +444,12 @@ table.insert(TB.inits, function()
   b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
   b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   b:SetScript("OnClick", function(_, button)
-    if button == "RightButton" then TB.Print(TB.SkillText(TB.skill)) else TB.db.shown = not TB.db.shown; TB.Refresh() end
+    if button == "RightButton" then TB.OpenConfig() else TB.db.shown = not TB.db.shown; TB.Refresh() end
   end)
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("TackleBox", T.sand[1], T.sand[2], T.sand[3])
-    GameTooltip:AddLine("Click: panel   Right-click: skill   Drag: move", 1, 1, 1)
+    GameTooltip:AddLine("Click: panel   Right-click: settings   Drag: move", 1, 1, 1)
     GameTooltip:Show()
   end)
   b:SetScript("OnLeave", GameTooltip_Hide)

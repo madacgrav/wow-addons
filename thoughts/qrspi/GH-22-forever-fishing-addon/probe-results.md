@@ -81,6 +81,17 @@ Client `1.60.1 70450`, `WOW_PROJECT_ID` 18. Character at Fishing 1/75, out of co
 - **No "Unique Fish" item** was found by name. Unique fish stay unlisted until a catch shows one.
 - Rack/Hut buff spell IDs are not in item data. They still need probe site 4.
 
+## Forever lures, web-sourced (2026-11-30, verify in game)
+
+| ID | Name | Effect | Source |
+|---|---|---|---|
+| 291005 | Camper's Lure | +60 Fishing, 5 min, conjured, looted from Fishing Hut; guides say Fishing 50 | wowhead.com/forever/item=291005 |
+| 259846 | Wide-Brimmed Fishing Hat | cloth head; use attaches a +25 lure for 10 min (spell 1265220 Fishing Hat Lure) | wowhead.com/forever/spell=1265220, outof.games item 259846 |
+
+- **291005 confirmed in game (2026-11-30, `/dump C_Item.GetItemInfo`):** "Camper's Lure", quality 1, item level 20, required level 0, Consumable/Devices (class 0/14, same as Aquadynamic Fish Attractor), stacks to 20. GetItemInfo has no skill field; `req = 50` still rests on the guides until a tooltip shows "Requires Fishing".
+
+Not added: "Secret" Bait (+25, 10 min per guides). No item ID was found. Confirm the others with `/dump C_Item.GetItemInfo(291005)`.
+
 ## Spell and skill data from client DB2 (build 1.60.1.70450)
 Sources are `SpellName`, `SpellEffect` and `ItemSparse.RequiredSkill/RequiredSkillRank`.
 

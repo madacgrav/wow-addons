@@ -1,13 +1,17 @@
 ## Interface: 16001
 ## Title: TackleBox
 ## Notes: Forever fishing companion: skill, where to fish, best spots, learned pools on your map, quest fish, catches, fishing camp, water-walking.
-## Version: 1.4.0
+## Version: 1.5.0
 ## IconTexture: Interface\Icons\Trade_Fishing
 ## SavedVariables: TackleBoxDB
 ## SavedVariablesPerCharacter: TackleBoxCharDB
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\AceDB-3.0\AceDB-3.0.xml
+Libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
+Libs\AceGUI-3.0\AceGUI-3.0.xml
+Libs\AceConfig-3.0\AceConfig-3.0.xml
 Libs\HereBeDragons\HereBeDragons-2.0.lua
 Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 Data.lua
@@ -17,3 +21,4 @@ Actions.lua
 Panel.lua
 Map.lua
 CastBar.lua
+Options.lua

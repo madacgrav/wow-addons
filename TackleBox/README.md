@@ -43,7 +43,7 @@ A rope-framed strip on the left side of the panel holds up to five click-to-use 
 |---|---|---|
 | Pole | A fishing pole is in your bags and not equipped | Equips it |
 | Weapons | A pole is equipped and TackleBox remembers your weapons | Puts your main hand and off hand back on. Greyed out when one of them is not in your bags; the tooltip names it |
-| Lure | A pole is equipped, it has no lure, and you carry one | Applies the best lure your Fishing skill allows. Greyed out (does nothing) when you only carry lures above your skill; the tooltip shows the skill needed |
+| Lure | A pole is equipped, it has no lure (or lure mode is "always"), and you carry one or wear the Wide-Brimmed Fishing Hat | Applies the best lure your Fishing skill allows, including Forever's Camper's Lure (+60) and the hat (+25). Greyed out (does nothing) when you only carry lures above your skill; the tooltip shows the skill needed |
 | Water | You carry a Draught of Water Walking or Surfer Shoes and are not water-walking | Uses it. Greyed out below the item's required level (Draught: 24) |
 | Camp | You carry a campfire kit or a fishing camp item, or can craft a Fish Bowl | See Fishing camp below |
 | Cast | You know Fishing | Casts Fishing |
@@ -69,7 +69,13 @@ While you fish, a line-style bar under the panel counts down the 30-second cast.
 
 When the lure on your equipped fishing pole wears off, TackleBox shows "Lure expired: reapply" in the centre of the screen and in chat, flashes the screen edge amber and plays the raid-warning sound. Swapping the pole off does not trigger it. `/tb lure` turns the alert off or on; `/tb flash` turns off just the flash. It can take up to 5 seconds to notice.
 
-The minimap button toggles the panel (left-click) and prints your skill (right-click). Drag it around the minimap.
+The minimap button toggles the panel (left-click) and opens settings (right-click). Drag it around the minimap.
+
+## Settings and profiles
+
+`/tb config` (or right-click the minimap button) opens the settings window: panel, alerts, map pins, lure button mode, the one-key cast key and profiles. Changes apply at once.
+
+Profiles are chosen per character. Create, switch, copy, delete or reset them on the Profiles tab; every character starts on the shared "Default" profile, and your settings from before 1.5.0 become that profile. Learned pools are shared by all profiles.
 
 ## One-key cast
 
@@ -92,21 +98,23 @@ Limits:
 | Command | Effect |
 |---|---|
 | `/tb` | Toggle the panel |
+| `/tb config` | Open the settings window |
 | `/tb show` / `/tb hide` | Show or hide the panel |
 | `/tb lock` | Lock or unlock frame dragging |
-| `/tb reset` | Forget saved positions (applies after `/reload`) |
+| `/tb reset` | Move the panel back to its default spot |
 | `/tb flash` | Turn the screen flash for pool and lure alerts on or off |
 | `/tb lure` | Turn the lure expired alert on or off |
+| `/tb luremode` | Lure button: only when no lure is on, or always |
 | `/tb pins map` / `/tb pins minimap` | Hide or show learned-pool pins |
 | `/tb detect` | Turn pool alerts on or off |
 | `/tb camp` | Print camp buffs, cooldowns, recipes and camp reagents in your bags |
-| `/tb probe` | Dump fishing facts to chat and `TackleBoxDB.lastProbe` |
+| `/tb probe` | Dump fishing facts to chat and `TackleBoxDB.global.lastProbe` |
 | `/tb bind <key>` | Use that key to cast and reel in (see One-key cast) |
 | `/tb unbind` | Remove the cast key |
 
 ## Probe
 
-`/tb probe` prints the facts the addon's data depends on: skill APIs, fishing spell IDs, whether `IsFishingLoot` exists, your zone, your buffs, fishing-related bag items, the last cast and the last loot window. The output is also saved in `WTF\Account\<account>\SavedVariables\TackleBox.lua` under `lastProbe`. It is useful after a game patch, to check that the IDs in `Data.lua` still hold.
+`/tb probe` prints the facts the addon's data depends on: skill APIs, fishing spell IDs, whether `IsFishingLoot` exists, your zone, your buffs, fishing-related bag items, the last cast and the last loot window. The output is also saved in `WTF\Account\<account>\SavedVariables\TackleBox.lua` under `global.lastProbe`. It is useful after a game patch, to check that the IDs in `Data.lua` still hold.
 
 ## Notes
 
@@ -118,7 +126,7 @@ Limits:
 
 ## Libraries
 
-TackleBox embeds [HereBeDragons](https://github.com/Nevcairiel/HereBeDragons) 2.18 by Nevcairiel (BSD) for map coordinates and pins, plus LibStub (public domain) and CallbackHandler-1.0 (Ace3 licence). Their licence texts are in `Libs/`.
+TackleBox embeds [HereBeDragons](https://github.com/Nevcairiel/HereBeDragons) 2.18 by Nevcairiel (BSD) for map coordinates and pins, plus LibStub (public domain), CallbackHandler-1.0 and Ace3 (AceDB, AceDBOptions, AceGUI, AceConfig; © Ace3 Development Team, BSD-style licence, https://www.wowace.com/projects/ace3) for settings and profiles. Their licence texts are in `Libs/`.
 
 ## Development
 
