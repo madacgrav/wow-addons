@@ -147,6 +147,62 @@ local function FirstLockedTip()
   return hit
 end
 
+-- R8/R11 + open-spell trace: hover/target/open a locked chest within 60s of /ruk probe lock
+local traceUntil, lastCast = 0, 0
+local function Trace(k, v) if GetTime() < traceUntil then P(k, v) end end
+local function SpellName(id) return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id) end
+
+local function LockBase()
+  P("ctx", tostring((GetBuildInfo())) .. " combat " .. tostring(InCombatLockdown()))
+  Try("map", function()
+    local m = C_Map.GetBestMapForUnit("player")
+    local info = m and C_Map.GetMapInfo(m)
+    local pos = m and C_Map.GetPlayerMapPosition(m, "player")
+    local x, y
+    if pos then x, y = pos:GetXY() end
+    P("map", S(m) .. " " .. S(info and info.name) .. string.format(" %.4f %.4f", tonumber(x) or -1, tonumber(y) or -1))
+  end)
+  Try("softinteract", function()
+    if not UnitExists("softinteract") then P("softinteract", "none"); return end
+    P("softinteract", S(UnitName("softinteract")) .. " obj " .. S(UnitIsGameObject("softinteract"))
+      .. " guid " .. S(UnitGUID("softinteract")))
+  end)
+  Try("tooltip", function()
+    for i = 1, 4 do
+      local fs = _G["GameTooltipTextLeft" .. i]
+      if fs and fs:IsShown() then P("  tt" .. i, S(fs:GetText())) end
+    end
+  end)
+  Try("bag lockpick lines", function()
+    EachBagSlot(function(bag, slot)
+      local tip = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(bag, slot)
+      if not (tip and tip.lines) then return end
+      for _, l in ipairs(tip.lines) do
+        local t = l.leftText
+        if t and not RUK.Secret(t) and t:lower():find("lockpick", 1, true) then
+          P("bag " .. tostring(C_Container.GetContainerItemID(bag, slot)), t)
+        end
+      end
+    end)
+  end)
+end
+
+RUK.On("UNIT_SPELLCAST_SENT", function(u, _, _, spellID)
+  if u == "player" then Trace("SENT", S(spellID) .. " " .. S(SpellName(spellID))) end
+end)
+RUK.On("UNIT_SPELLCAST_SUCCEEDED", function(u, _, spellID)
+  if u ~= "player" then return end
+  lastCast = GetTime()
+  Trace("OK", S(spellID) .. " " .. S(SpellName(spellID)))
+end)
+RUK.On("LOOT_READY", function() Trace("LOOT_READY", string.format("%.2fs after cast", GetTime() - lastCast)) end)
+RUK.On("LOOT_OPENED", function() Trace("LOOT_OPENED", string.format("%.2fs after cast", GetTime() - lastCast)) end)
+RUK.On("PLAYER_SOFT_INTERACT_CHANGED", function()
+  if GetTime() < traceUntil and UnitExists("softinteract") then
+    Trace("SOFT", S(UnitName("softinteract")) .. " " .. S(UnitGUID("softinteract")))
+  end
+end)
+
 function RUK.Probe(mode)
   RUK.db.lastProbe = {}
   if not mode or mode == "" then Base()
@@ -167,8 +223,10 @@ function RUK.Probe(mode)
     TestButton("/cast Poisons", "Open Poisons: click")
   elseif mode == "grace" then
     RUK.db.probeGrace = true; RUK.Print("now /reload")
+  elseif mode == "lock" then
+    LockBase(); traceUntil = GetTime() + 60; RUK.Print("trace armed 60s: target/open a chest")
   else
-    RUK.Print("/ruk probe [combat||coat mh||coat oh||pick||poisons||grace]")
+    RUK.Print("/ruk probe [combat||coat mh||coat oh||pick||poisons||grace||lock]")
   end
 end
 

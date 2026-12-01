@@ -1,0 +1,13 @@
+# Research Questions
+
+## Context
+Focus on `RogueUtilityKit/` (Data.lua, Logic.lua, Coats.lua, UI.lua, Settings.lua, Core.lua, Probe.lua, tests/run.lua), and on sibling addons used as precedent: `TackleBox/` (Map.lua, Core.lua, Panel.lua, Options.lua, Logic.lua, embedded Libs), `BusinessCard/Panel.lua`, and `WarlockUtilityKit/` (UI.lua, Logic.lua, Board.lua, Settings.lua). Prior cycle notes live in `thoughts/qrspi/2026-11-29-rogue-utility-kit/` (probe-results.md, verification.md).
+
+## Questions
+1. How does TackleBox store, refresh and draw world-map and minimap pins? Trace the flow from the coordinate table in its SavedVariables through HereBeDragons calls in `Map.lua`. Cover how libraries are embedded and listed in the `.toc`, how `uiMapID` and the player's map position are obtained, and how pin visibility settings gate drawing.
+2. How do addons in this repo detect that the player interacted with or opened a world object? Cover soft-interact unit lookups, hover-tooltip capture (`TB.lastHover`), `UNIT_SPELLCAST_SUCCEEDED` handlers, and RUK's `Probe.lua` soft-interact and tooltip scans. What do `probe-results.md` and the TackleBox research record about which of these work on the Forever client?
+3. How is RogueUtilityKit structured today? Trace its event registration, its `RUK.On` dispatch, and the lockpicking path: `RUK.ReadSkill`, `RUK.DATA.lockboxes`, `RUK.BagBoxes`, `RUK.PickBox`, `RUK.LockText`, `RUK.UpdateLock`. Also cover the ring's orbit and text lines, its visibility rules (`RingVisible`), and how bag tooltip lines are read (the "Locked" check).
+4. What tabbed and standalone window patterns exist in the repo? Compare BusinessCard's `PanelTemplates` tabs, TackleBox's custom icon-tab strip and AceConfig tab group, and WUK's Board/Summon windows and shared skin helper (`MakeMovable`, backdrop). For each, how is position saved and how does it react to combat?
+5. How do WUK's ring "views" work end to end? Cover `WUK.SetView`, `WUK.ViewKeys`, `WUK.NextView`, the per-view tints, and the combat block. How does RUK's ring (`RUK.ORBIT`, `RingPoint`, core button) currently differ from it?
+6. How are SavedVariables defaulted, versioned and migrated in RUK (`Core.lua` DEFAULTS / CHAR_DEFAULTS, `MergeDefaults`) and in TackleBox (`TB.MigrateDB`, AceDB profiles vs `global`)? What per-character and account-wide data does each keep, and how do the tests in each `tests/run.lua` exercise defaults and migration?
+7. How are RUK's coat preferences chosen and applied today? Cover the per-hand preferred family and best-owned rank, the stone on right-click, `char.enchants` learning, `char.ignore`, and the Settings dropdowns that drive them. Where do these values live, and which functions read them?
