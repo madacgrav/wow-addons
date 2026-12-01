@@ -653,9 +653,9 @@ eq(RUK.ObjFromGUID(nil), nil, "guid nil")
 - [x] Deploy exits 0–7.
 
 #### Manual
-- [ ] Open a Ratchet ship chest: that pin turns gold with a "Confirmed by you" tooltip. Other pins stay reported.
-- [ ] `/reload`: the pin is still gold.
-- [ ] Open a lockbox from your bags away from any chest: no pin changes.
+- [x] Open a Ratchet ship chest: that pin turns gold with a "Confirmed by you" tooltip. Other pins stay reported.
+- [x] `/reload`: the pin is still gold.
+- [x] Open a lockbox from your bags away from any chest: no pin changes.
 - [ ] If `objFromGUID` is true: opening a chest with no pin nearby adds a gold learned pin.
 
 ---
@@ -883,9 +883,9 @@ eq(cr[1].obj, 6, "chests sorted by req"); eq(cr[2].pins, 2, "pin tally"); eq(cr[
 
 ### Verification
 #### Automated
-- [ ] Tests print `all tests passed`.
-- [ ] Lint shows no errors.
-- [ ] Deploy exits 0–7.
+- [x] Tests print `all tests passed`.
+- [x] Lint shows no errors.
+- [x] Deploy exits 0–7.
 
 #### Manual
 - [ ] `/ruk picks` and a plain click on line2 both open the window. Escape closes it, and its position survives `/reload`.

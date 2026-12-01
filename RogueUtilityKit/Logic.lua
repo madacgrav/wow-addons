@@ -229,6 +229,54 @@ function RUK.ObjFromGUID(guid)
   return kind == "GameObject" and tonumber(id) or nil
 end
 
+-- "Requires Lockpicking (175)" -> 175; locale-proof fallback: any "(N)" on a line naming the skill
+function RUK.ParseLockReq(text, skillName)
+  if type(text) ~= "string" then return nil end
+  local n = text:match("Lockpicking %((%d+)%)")
+  if not n and skillName and text:find(skillName, 1, true) then n = text:match("%((%d+)%)") end
+  return tonumber(n)
+end
+function RUK.BoxReq(id, lockReq, boxes) return lockReq[id] or boxes[id] end
+
+-- Route tab: one row per bracket; current = the bracket the skill is in
+function RUK.RouteRows(route, skill, busy, now)
+  local rows, cur = {}, nil
+  for i, b in ipairs(route) do if skill and b.req <= skill then cur = i end end
+  for i, b in ipairs(route) do
+    local spots = {}
+    for _, s in ipairs(b.spots) do spots[#spots + 1] = { spot = s, busy = RUK.BusyActive(busy, s.key, now) } end
+    rows[#rows + 1] = { req = b.req, spots = spots, current = i == cur }
+  end
+  return rows
+end
+
+-- Boxes tab: sorted by req then id; src "tooltip" when read from a bag tooltip
+function RUK.BoxRows(boxes, lockReq, counts)
+  local rows = {}
+  for id, req in pairs(boxes) do
+    rows[#rows + 1] = { id = id, req = lockReq[id] or req, src = lockReq[id] and "tooltip" or "Classic", count = counts[id] or 0 }
+  end
+  table.sort(rows, function(a, b) if a.req ~= b.req then return a.req < b.req end return a.id < b.id end)
+  return rows
+end
+
+-- Chests tab: one row per object per map, with pin and confirmed tallies
+function RUK.ChestRows(pins, confirmed)
+  local rows, idx = {}, {}
+  for _, p in ipairs(pins) do
+    local k = p.obj .. ":" .. p.map
+    local r = idx[k]
+    if not r then
+      r = { obj = p.obj, name = p.name, req = p.req, map = p.map, pins = 0, confirmed = 0 }
+      idx[k] = r; rows[#rows + 1] = r
+    end
+    r.pins = r.pins + 1
+    if confirmed[p.key] then r.confirmed = r.confirmed + 1 end
+  end
+  table.sort(rows, function(a, b) if a.req ~= b.req then return a.req < b.req end return a.map < b.map end)
+  return rows
+end
+
 -- a route spot takes line2's place; "next box needs" moves to the Lockbox tooltip
 function RUK.LockText(skill, nextReq, spot, skipped, allBusy)
   if not skill then return "" end

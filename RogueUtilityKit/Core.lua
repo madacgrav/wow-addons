@@ -75,6 +75,7 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
     if rest == "map" or rest == "minimap" then RUK.db.pins[rest] = not RUK.db.pins[rest]; RUK.Pins.Refresh()
     else RUK.Print("/ruk pins map||minimap") end
   elseif cmd == "busy" then RUK.ToggleBusy()
+  elseif cmd == "picks" then RUK.ToggleLock()
   elseif cmd == "always" then RUK.db.always = not RUK.db.always; RUK.Refresh()
   elseif cmd == "peek" then
     if rest == "alt" or rest == "ctrl" or rest == "shift" or rest == "none" then RUK.db.peek = rest end
@@ -82,5 +83,5 @@ SlashCmdList.ROGUEUTILITYKIT = function(msg)
   elseif cmd == "sound" then RUK.db.sound = not RUK.db.sound
   elseif cmd == "reset" then
     if InCombatLockdown() then RUK.Print("not in combat") else RUK.db.frames = {}; RUK.MakeMovable(RUK.ring, "ring", 0, -200) end
-  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||busy||pins||reset||probe") end -- || prints one pipe
+  else RUK.Print("/ruk config||family||stone||ignore||stones||set||always||peek||lock||sound||busy||picks||pins||reset||probe") end -- || prints one pipe
 end

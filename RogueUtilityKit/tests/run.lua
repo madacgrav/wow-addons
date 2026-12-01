@@ -165,4 +165,20 @@ eq(RUK.ObjFromGUID("Creature-0-1234-0-12-3100-0000ABCD"), nil, "guid creature")
 eq(RUK.ObjFromGUID(nil), nil, "guid nil")
 eq(RUK.DATA.openSpells[1804], true, "pick lock opens chests")
 
+-- P2 Phase 5: tooltip lockboxes + Lock window rows
+eq(RUK.ParseLockReq("Requires Lockpicking (175)", "Lockpicking"), 175, "parse req")
+eq(RUK.ParseLockReq("Schlossknacken benötigt (175)", "Schlossknacken"), 175, "parse req locale fallback")
+eq(RUK.ParseLockReq("Locked", "Lockpicking"), nil, "parse no req")
+eq(RUK.ParseLockReq(nil, "Lockpicking"), nil, "parse nil")
+eq(RUK.BoxReq(5759, { [5759] = 200 }, RUK.DATA.lockboxes), 200, "tooltip wins")
+eq(RUK.BoxReq(5759, {}, RUK.DATA.lockboxes), 225, "classic fallback")
+local br = RUK.BoxRows({ [1] = 50, [2] = 10, [3] = 50 }, { [3] = 40 }, { [2] = 4 })
+eq(br[1].id, 2, "boxes sorted"); eq(br[1].count, 4, "box count"); eq(br[2].id, 3, "tooltip req re-sorts"); eq(br[2].src, "tooltip", "src")
+local rr = RUK.RouteRows(RUK.DATA.route, 160, { angorup = 999 }, 0)
+eq(rr[4].current, true, "current bracket"); eq(rr[4].spots[1].busy, true, "busy shown"); eq(rr[1].current, false, "not current")
+local cr = RUK.ChestRows({ { key = "x1", obj = 5, name = "A", req = 70, map = 9 }, { key = "x2", obj = 5, name = "A", req = 70, map = 9 },
+  { key = "y1", obj = 6, name = "B", req = 1, map = 9 } }, { x2 = {} })
+eq(cr[1].obj, 6, "chests sorted by req"); eq(cr[2].pins, 2, "pin tally"); eq(cr[2].confirmed, 1, "confirmed tally")
+eq(#RUK.ChestRows(RUK.AllPins(RUK.DATA.chests, {}, {}), {}) <= 20, true, "chests fit the 20-row window")
+
 print("all tests passed")

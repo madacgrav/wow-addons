@@ -17,5 +17,6 @@ Core.lua
 UI.lua
 Coats.lua
 Map.lua
+Lock.lua
 Settings.lua
 Probe.lua
