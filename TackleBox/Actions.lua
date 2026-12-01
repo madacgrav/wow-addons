@@ -61,14 +61,6 @@ function TB.RestoreCVars()
 end
 
 TB.reeling = false
--- the reel key-down ends the channel before key-up; rebinding then would turn the key-up into a recast,
--- so wait for the key to come up. A new cast in the meantime keeps reel mode (ReelMode(true) re-ran).
-local function EndReel()
-  if not TB.reeling or InCombatLockdown() or UnitChannelInfo("player") then return end
-  local k = TB.db.castKey and TB.db.castKey:match("[^-]+$") -- IsKeyDown takes the bare key, not "SHIFT-F"
-  if k and IsKeyDown and IsKeyDown(k) then C_Timer.After(0.05, EndReel); return end
-  TB.RestoreCVars(); TB.BindCast(); TB.reeling = false
-end
 function TB.ReelMode(on)
   if not TB.db.castKey or not TB.HasBindAPI() or InCombatLockdown() then return end
   if on then
@@ -82,7 +74,7 @@ function TB.ReelMode(on)
     SetOverrideBinding(owner, true, TB.db.castKey, "INTERACTTARGET")
     TB.reeling = true
   else
-    EndReel()
+    TB.RestoreCVars(); TB.BindCast(); TB.reeling = false
   end
 end
 
@@ -95,6 +87,9 @@ table.insert(TB.inits, function()
   caster = CreateFrame("Button", "TBCastKey", UIParent, "SecureActionButtonTemplate")
   caster:SetSize(1, 1); caster:SetPoint("TOPLEFT"); caster:SetAlpha(0); caster:EnableMouse(false)
   caster:RegisterForClicks("AnyUp", "AnyDown")
+  -- cast on key-down only: the reel key-down ends the channel and rebinds the key to us before key-up,
+  -- and with ActionButtonUseKeyDown off that key-up would recast
+  caster:SetAttribute("useOnKeyDown", true)
   TB.RestoreCVars() -- a backup left by a crash or disconnect mid-cast
   TB.BindCast()
 end)
