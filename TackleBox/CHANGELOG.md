@@ -2,6 +2,19 @@
 
 All notable changes to this addon. Versions match `## Version` in `TackleBox.toc`; each version is published as a `tb-vX.Y.Z` GitHub release.
 
+## [1.5.0] — 2026-11-30
+
+### Added
+- **Settings window.** `/tb config` or right-click the minimap button: every option in one place (panel, alerts, map pins, lure button, one-key cast).
+- **Profiles.** Named profiles, chosen per character (Ace3). Create, copy, delete and reset from the Profiles tab. Your existing settings become the "Default" profile.
+- **Forever lures.** Camper's Lure (+60) and the Wide-Brimmed Fishing Hat (+25, used from the head slot) are picked by the lure button.
+- **Lure button mode.** Show it only when no lure is on (default) or always; in "always" a click reapplies. `/tb luremode` or the settings window.
+
+### Changed
+- Right-click on the minimap button opens settings (your skill is on the panel).
+- `/tb reset` moves the panel back at once, no `/reload` needed.
+- Learned pools, probe output and the CVar backup are shared by all profiles (`TackleBoxDB.global`).
+
 ## [1.4.0] — 2026-11-24
 
 ### Added

@@ -379,13 +379,13 @@ Add `elseif cmd == "config" then TB.OpenConfig()` and put `config||` first in th
 - [x] The lint script is clean for Options.lua.
 
 #### Manual (after deploy)
-- [ ] `/tb config` and minimap right-click both open the "TackleBox" dialog with tabs General, Alerts, Map, Lure button, Keybind and Profiles (Got away dropped with Phase 1).
-- [ ] Each toggle takes effect without `/reload`: hide/show panel, expand, lock (shift-drag blocked), pins on and off on the map and minimap, lure mode (button behaviour).
-- [ ] Reset position snaps the panel back at once.
-- [ ] Keybind: set F, and casting and reeling work. The control is greyed in combat.
-- [ ] Profiles: on character A, create "Alt" and move the panel. Switch to "Default", and the position and cast key revert live. Log in on character B: it's on "Default" and unaffected. Copy, delete and reset work.
-- [ ] Esc > Options > AddOns: note whether TackleBox appears there. Absent is acceptable.
-- [ ] No Lua errors (BugSack).
+- [x] `/tb config` and minimap right-click both open the "TackleBox" dialog with tabs General, Alerts, Map, Lure button, Keybind and Profiles (Got away dropped with Phase 1).
+- [x] Each toggle takes effect without `/reload`: hide/show panel, expand, lock (shift-drag blocked), pins on and off on the map and minimap, lure mode (button behaviour).
+- [x] Reset position snaps the panel back at once.
+- [x] Keybind: set F, and casting and reeling work. The control is greyed in combat.
+- [x] Profiles: on character A, create "Alt" and move the panel. Switch to "Default", and the position and cast key revert live. Log in on character B: it's on "Default" and unaffected. Copy, delete and reset work.
+- [x] Esc > Options > AddOns: note whether TackleBox appears there. Absent is acceptable.
+- [x] No Lua errors (BugSack).
 
 ---
 
@@ -421,8 +421,8 @@ Add at the top:
 
 ### Verification
 #### Automated
-- [ ] `lua TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] `grep -n "^## Version: 1.5.0" TackleBox/TackleBox.toc` matches
+- [x] `lua TackleBox/tests/run.lua` prints `all tests passed`
+- [x] `grep -n "^## Version: 1.5.0" TackleBox/TackleBox.toc` matches
 
 #### Manual
 - [ ] Deploy with robocopy. Full in-game pass: the Phase 1-4 manual checks still hold, there are no BugSack errors, and the addon list shows TackleBox 1.5.0.
