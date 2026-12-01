@@ -58,9 +58,6 @@ f, left = TB.CastProgress(1000, 21000, 30000); eq(f, 1, "clamped end"); eq(left,
 eq(TB.CastProgress(nil, 21000, 0), nil, "nil start")
 eq(TB.IsMiss(10, nil), true, "no loot"); eq(TB.IsMiss(10, 9.7), false, "loot just before stop")
 eq(TB.IsMiss(10, 10.01), false, "loot after stop"); eq(TB.IsMiss(10, 5), true, "old loot")
-eq(TB.IsMiss(10, nil, 11.5, 2), false, "recast inside window"); eq(TB.IsMiss(10, nil, 12.5, 2), true, "recast after window")
-eq(TB.IsMiss(10, nil, 11, 0), true, "window 0 = old behaviour"); eq(TB.IsMiss(10, nil, 9.8, 2), false, "start just before stop")
-eq(TB.IsMiss(10, nil, 3, 2), true, "own cast start is not a recast"); eq(TB.IsMiss(10, 10.01, nil, 2), false, "loot still wins")
 
 -- Phase 4
 local C = { { key = "hut", name = "Hut", item = 3, skill = 300 },

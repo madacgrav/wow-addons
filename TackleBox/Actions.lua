@@ -87,9 +87,6 @@ table.insert(TB.inits, function()
   caster = CreateFrame("Button", "TBCastKey", UIParent, "SecureActionButtonTemplate")
   caster:SetSize(1, 1); caster:SetPoint("TOPLEFT"); caster:SetAlpha(0); caster:EnableMouse(false)
   caster:RegisterForClicks("AnyUp", "AnyDown")
-  -- cast on key-down only: the reel key-down ends the channel and rebinds the key to us before key-up,
-  -- and with ActionButtonUseKeyDown off that key-up would recast
-  caster:SetAttribute("useOnKeyDown", true)
   TB.RestoreCVars() -- a backup left by a crash or disconnect mid-cast
   TB.BindCast()
 end)

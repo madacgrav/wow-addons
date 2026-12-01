@@ -143,12 +143,9 @@ function TB.CastProgress(startMs, endMs, nowMs)
   return f, math.max(0, (endMs - nowMs) / 1000)
 end
 
--- loot lands ~10ms after CHANNEL_STOP (probe run 4); allow 0.5s either way.
--- recast: a new fishing cast within `window` s of the stop is a deliberate recast (e.g. into a pool), not a miss
-function TB.IsMiss(stopT, lastLootT, nextCastT, window)
-  if lastLootT and lastLootT >= stopT - 0.5 then return false end
-  if nextCastT and window and window > 0 and nextCastT >= stopT - 0.5 and nextCastT <= stopT + window then return false end
-  return true
+-- loot lands ~10ms after CHANNEL_STOP (probe run 4); allow 0.5s either way
+function TB.IsMiss(stopT, lastLootT)
+  return not (lastLootT and lastLootT >= stopT - 0.5)
 end
 
 -- reagents = { {id, n} }; returns true, or false + the first short reagent id
