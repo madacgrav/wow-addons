@@ -150,4 +150,19 @@ eq(#allp, nPins + 1, "all pins incl learned"); eq(allp[#allp].learned, true, "le
 local seen = {}
 for _, p in ipairs(allp) do eq(seen[p.key], nil, "unique pin key " .. p.key); seen[p.key] = true end
 
+-- P2 Phase 4: confirm on open
+eq(RUK.Yards(0, 0, 0.1, 0, 1000, 1000), 100, "yards x")
+eq(RUK.Yards(0, 0, 0, 0, nil, nil), nil, "yards no size")
+local tp = { { key = "a", obj = 1, map = 9, x = 0.500, y = 0.500 }, { key = "b", obj = 2, map = 9, x = 0.505, y = 0.500 },
+  { key = "c", obj = 1, map = 8, x = 0.5, y = 0.5 } }
+eq((RUK.NearestPin(tp, {}, 9, 0.501, 0.5, 1000, 1000, 10)), "a", "nearest in range")
+eq((RUK.NearestPin(tp, {}, 9, 0.6, 0.5, 1000, 1000, 10)), nil, "out of range")
+eq((RUK.NearestPin(tp, { a = {} }, 9, 0.501, 0.5, 1000, 1000, 10)), "b", "skips confirmed")
+eq((RUK.NearestPin(tp, {}, 9, 0.501, 0.5, 1000, 1000, 10, 2)), "b", "obj filter")
+eq((RUK.NearestPin(tp, {}, 9, 0.5, 0.5, nil, nil, 10)), nil, "no zone size")
+eq(RUK.ObjFromGUID("GameObject-0-1234-0-12-179486-0000ABCD"), 179486, "guid obj")
+eq(RUK.ObjFromGUID("Creature-0-1234-0-12-3100-0000ABCD"), nil, "guid creature")
+eq(RUK.ObjFromGUID(nil), nil, "guid nil")
+eq(RUK.DATA.openSpells[1804], true, "pick lock opens chests")
+
 print("all tests passed")

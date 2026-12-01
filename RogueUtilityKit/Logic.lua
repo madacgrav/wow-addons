@@ -203,6 +203,32 @@ function RUK.PinStyle(req, skill, greyOffset, confirmed)
   return s
 end
 
+-- yards between two zone-fraction points on a w x h yard map; nil when the size is unknown
+function RUK.Yards(x1, y1, x2, y2, w, h)
+  if not (w and h) or w == 0 then return nil end
+  local dx, dy = (x2 - x1) * w, (y2 - y1) * h
+  return math.sqrt(dx * dx + dy * dy)
+end
+
+-- nearest unconfirmed pin on map within maxYd; obj narrows to that chest type when known
+function RUK.NearestPin(pins, confirmed, map, x, y, w, h, maxYd, obj)
+  local best, bestD
+  for _, p in ipairs(pins) do
+    if p.map == map and not confirmed[p.key] and (not obj or p.obj == obj) then
+      local d = RUK.Yards(x, y, p.x, p.y, w, h)
+      if d and d <= maxYd and (not bestD or d < bestD) then best, bestD = p, d end
+    end
+  end
+  return best and best.key, bestD
+end
+
+-- object ID from a GameObject GUID: "GameObject-0-<server>-<instance>-<zone>-<objID>-<spawn>"
+function RUK.ObjFromGUID(guid)
+  if type(guid) ~= "string" then return nil end
+  local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+  return kind == "GameObject" and tonumber(id) or nil
+end
+
 -- a route spot takes line2's place; "next box needs" moves to the Lockbox tooltip
 function RUK.LockText(skill, nextReq, spot, skipped, allBusy)
   if not skill then return "" end

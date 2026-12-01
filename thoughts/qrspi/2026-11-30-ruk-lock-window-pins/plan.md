@@ -537,11 +537,11 @@ eq(#all, nPins + 1, "all pins incl learned"); eq(all[#all].learned, true, "learn
 - [x] Deploy exits 0–7, and `Libs\` is present in the AddOns folder.
 
 #### Manual
-- [ ] World map, Barrens: desaturated pins on the Ratchet ship. Ashenvale: pins along Zoram Strand.
-- [ ] The minimap shows pins only in the current zone.
-- [ ] Pin tooltip: name, required skill, "Reported", "Click: waypoint". Clicking sets a waypoint.
-- [ ] Pins for chests above your skill are red. `/ruk pins minimap` hides the minimap pins and the setting survives `/reload`.
-- [ ] No Lua errors with TackleBox also loaded (shared LibStub libraries).
+- [x] World map, Barrens: desaturated pins on the Ratchet ship. Ashenvale: pins along Zoram Strand.
+- [x] The minimap shows pins only in the current zone.
+- [x] Pin tooltip: name, required skill, "Reported", "Click: waypoint". Clicking sets a waypoint.
+- [x] Pins for chests above your skill are red. `/ruk pins minimap` hides the minimap pins and the setting survives `/reload`.
+- [x] No Lua errors with TackleBox also loaded (shared LibStub libraries).
 
 ---
 
@@ -648,9 +648,9 @@ eq(RUK.ObjFromGUID(nil), nil, "guid nil")
 
 ### Verification
 #### Automated
-- [ ] Tests print `all tests passed`.
-- [ ] Lint shows no errors.
-- [ ] Deploy exits 0–7.
+- [x] Tests print `all tests passed`.
+- [x] Lint shows no errors.
+- [x] Deploy exits 0–7.
 
 #### Manual
 - [ ] Open a Ratchet ship chest: that pin turns gold with a "Confirmed by you" tooltip. Other pins stay reported.

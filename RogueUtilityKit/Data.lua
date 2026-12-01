@@ -63,6 +63,10 @@ for id in pairs(RUK.DATA.lockboxes) do RUK.DATA.extraTracked[#RUK.DATA.extraTrac
 -- Desolace 1443, Swamp of Sorrows 1435, Searing Gorge 1427, Tanaris 1446, Azshara 1447, Eastern Plaguelands 1423).
 -- An object in two zones has one row per zone. Every pin starts "reported"; RogueUtilityKitDB.chests marks opened ones.
 RUK.CONST.confirmYards = 10
+-- probe (probe-results.md): Pick Lock 1804 fires UNIT_SPELLCAST_SUCCEEDED on a world chest; no soft-interact identity
+RUK.DATA.openSpells = { [1804] = true }
+RUK.CONST.confirmEvent = "cast" -- "cast" | "loot"
+RUK.CONST.objFromGUID = false   -- soft-interact GUID carries no object ID on Forever (R8)
 local function Pts(s) -- "x,y x,y" in map percent -> { {x, y}, ... } in 0-1
   local t = {}
   for x, y in s:gmatch("([%d.]+),([%d.]+)") do t[#t + 1] = { tonumber(x) / 100, tonumber(y) / 100 } end
