@@ -47,7 +47,7 @@ table.insert(WCK.inits, function()
     b:SetScript("OnEnter", function(self)
       if not self.spell then return end
       GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(self.spell)
-      local alt = WCK.char.alts[self.spell]
+      local alt = WCK.spec.alts[self.spell]
       if alt and alt.right then GameTooltip:AddLine("Right-click: " .. alt.right, 1, 1, 1) end
       if alt and alt.shift then GameTooltip:AddLine("Shift-click: " .. alt.shift, 1, 1, 1) end
       GameTooltip:Show()
@@ -60,14 +60,14 @@ end)
 -- secure part: out of combat only; PLAYER_REGEN_ENABLED -> Refresh applies rule edits made in combat
 table.insert(WCK.refreshers, function()
   if InCombatLockdown() or not bar then return end
-  local list = WCK.db.showBar and WCK.BarSpells(WCK.char.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core) or {}
+  local list = WCK.db.showBar and WCK.BarSpells(WCK.spec.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core) or {}
   local x = PAD
   for i, b in ipairs(buttons) do
     local e = list[i]
     if e then
       if e.tail and i > 1 and not list[i - 1].tail then x = x + EGAP end
       b.spell = e.spell
-      local attrs = WCK.AltAttrs(e.spell, WCK.char.alts[e.spell])
+      local attrs = WCK.AltAttrs(e.spell, WCK.spec.alts[e.spell])
       b:SetAttribute("macrotext", attrs.macrotext)
       for _, attr in pairs(WCK.ALT_ATTRS) do b:SetAttribute(attr, attrs[attr]) end -- nil clears a removed alternate
       b.icon:SetTexture(C_Spell.GetSpellTexture(e.spell) or 134400) -- 134400 = question mark

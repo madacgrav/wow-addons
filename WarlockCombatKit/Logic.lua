@@ -226,3 +226,23 @@ function WCK.AltAttrs(spell, alt)
   end
   return out
 end
+
+-- dual spec: rules/slots/alts live per set in char.specs[1|2]; old saves kept them on char itself
+function WCK.MigrateSpecs(char)
+  if type(char) ~= "table" then char = {} end
+  if type(char.specs) ~= "table" then
+    char.specs = { [1] = { rules = char.rules, slots = char.slots, alts = char.alts } }
+  end
+  char.rules, char.slots, char.alts = nil, nil, nil
+  return char
+end
+
+-- fill a set's missing parts in place (nil set -> new)
+-- rules not via MergeDefaults: a saved list must never mix with the defaults
+function WCK.FillSpec(set, rulesDefault)
+  if type(set) ~= "table" then set = {} end
+  if type(set.rules) ~= "table" then set.rules = WCK.CopyRules(rulesDefault) end
+  if type(set.slots) ~= "table" then set.slots = {} end
+  if type(set.alts) ~= "table" then set.alts = {} end
+  return set
+end

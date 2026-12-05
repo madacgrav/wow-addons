@@ -15,7 +15,7 @@ function WCK.Check(parent, label, y, get, onClick, tip)
   return cb
 end
 
--- Rotation rule editor: pooled rows over WCK.char.rules
+-- Rotation rule editor: pooled rows over WCK.spec.rules
 -- ponytail: 10 rules max, add a ScrollBox if users want more
 local MAX_RULES = 10
 -- one submenu per spellbook tab; radios inside
@@ -69,28 +69,28 @@ table.insert(WCK.settingsTabs, { title = "Rotation", hint = "First matching rule
     r.spell = CreateFrame("DropdownButton", nil, r, "WowStyle1DropdownTemplate")
     r.spell:SetWidth(120); r.spell:SetPoint("LEFT", 38, 0)
     r.spell:SetupMenu(function(_, root)
-      SpellMenu(root, function(name) return WCK.char.rules[i] and WCK.char.rules[i].spell == name end,
-        function(name) WCK.char.rules[i].spell = name; Changed() end)
+      SpellMenu(root, function(name) return WCK.spec.rules[i] and WCK.spec.rules[i].spell == name end,
+        function(name) WCK.spec.rules[i].spell = name; Changed() end)
     end)
     r.cond = CreateFrame("DropdownButton", nil, r, "WowStyle1DropdownTemplate")
     r.cond:SetWidth(150); r.cond:SetPoint("LEFT", r.spell, "RIGHT", 4, 0)
     r.cond:SetupMenu(function(_, root)
       for _, c in ipairs(WCK.DATA.conds) do
         if c ~= "usable" or WCK.USABLE_OK then
-          root:CreateRadio(WCK.DATA.condLabels[c], function() return WCK.char.rules[i] and WCK.char.rules[i].cond == c end,
-            function() WCK.char.rules[i].cond = c; Changed() end)
+          root:CreateRadio(WCK.DATA.condLabels[c], function() return WCK.spec.rules[i] and WCK.spec.rules[i].cond == c end,
+            function() WCK.spec.rules[i].cond = c; Changed() end)
         end
       end
     end)
     r.n = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
     r.n:SetSize(26, 20); r.n:SetPoint("LEFT", r.cond, "RIGHT", 8, 0); r.n:SetAutoFocus(false); r.n:SetNumeric(true); r.n:SetMaxLetters(3)
-    local function SetN(self) if WCK.char.rules[i] then WCK.char.rules[i].n = tonumber(self:GetText()) or 0; WCK.Refresh() end end
+    local function SetN(self) if WCK.spec.rules[i] then WCK.spec.rules[i].n = tonumber(self:GetText()) or 0; WCK.Refresh() end end
     r.n:SetScript("OnEnterPressed", function(self) SetN(self); self:ClearFocus() end)
     r.n:SetScript("OnEditFocusLost", SetN)
     r.sfx = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); r.sfx:SetPoint("LEFT", r.n, "RIGHT", 2, 0); r.sfx:SetText("s")
-    r.del  = WCK.IconButton(r, "remove", 18, "Remove rule", nil, function() table.remove(WCK.char.rules, i); Changed() end)
-    r.down = WCK.IconButton(r, "down", 18, "Move down", "Lower priority", function() WCK.MoveRule(WCK.char.rules, i, 1); Changed() end)
-    r.up   = WCK.IconButton(r, "up", 18, "Move up", "Higher priority", function() WCK.MoveRule(WCK.char.rules, i, -1); Changed() end)
+    r.del  = WCK.IconButton(r, "remove", 18, "Remove rule", nil, function() table.remove(WCK.spec.rules, i); Changed() end)
+    r.down = WCK.IconButton(r, "down", 18, "Move down", "Lower priority", function() WCK.MoveRule(WCK.spec.rules, i, 1); Changed() end)
+    r.up   = WCK.IconButton(r, "up", 18, "Move up", "Higher priority", function() WCK.MoveRule(WCK.spec.rules, i, -1); Changed() end)
     r.del:SetPoint("RIGHT", 0, 0); r.down:SetPoint("RIGHT", -20, 0); r.up:SetPoint("RIGHT", -40, 0)
     WCK.Tip(r.spell, "Spell", "Cast when this rule's condition is met.")
     WCK.Tip(r.cond, "Condition")
@@ -99,14 +99,14 @@ table.insert(WCK.settingsTabs, { title = "Rotation", hint = "First matching rule
   end
   local by = y - MAX_RULES * ROW - 4
   local add = WCK.Button(page, "Add rule", 100, function()
-    table.insert(WCK.char.rules, { spell = "Shadow Bolt", cond = "ready" }); Changed() end)
+    table.insert(WCK.spec.rules, { spell = "Shadow Bolt", cond = "ready" }); Changed() end)
   add:SetPoint("TOPLEFT", 16, by)
   local def = WCK.Button(page, "Restore defaults", 120, function()
-    WCK.char.rules = WCK.CopyRules(WCK.DATA.defaultRules); Changed() end)
+    WCK.spec.rules = WCK.CopyRules(WCK.DATA.defaultRules); Changed() end)
   def:SetPoint("LEFT", add, "RIGHT", 8, 0)
 
   function win:SyncRules()
-    local rules = WCK.char.rules
+    local rules = WCK.spec.rules
     for i, r in ipairs(rows) do
       local rule = rules[i]
       r:SetShown(rule ~= nil)
@@ -137,12 +137,12 @@ table.insert(WCK.settingsTabs, { title = "Cast slots", hint = "Bind keys: Esc > 
     r.spell:SetWidth(200); r.spell:SetPoint("LEFT", 148, 0)
     WCK.Tip(r.spell, "Slot " .. i, "Casts on the hostile mob under your mouse, else your target.")
     local function Set(name)
-      WCK.char.slots[i] = name; win:Sync(); WCK.Refresh()
+      WCK.spec.slots[i] = name; win:Sync(); WCK.Refresh()
       if InCombatLockdown() then WCK.Print("slot change applies after combat") end
     end
     r.spell:SetupMenu(function(_, root)
-      root:CreateRadio("(none)", function() return WCK.char.slots[i] == nil end, function() Set(nil) end)
-      SpellMenu(root, function(name) return WCK.char.slots[i] == name end, Set)
+      root:CreateRadio("(none)", function() return WCK.spec.slots[i] == nil end, function() Set(nil) end)
+      SpellMenu(root, function(name) return WCK.spec.slots[i] == name end, Set)
     end)
     rows[i] = r
   end
@@ -150,7 +150,7 @@ table.insert(WCK.settingsTabs, { title = "Cast slots", hint = "Bind keys: Esc > 
     for i, r in ipairs(rows) do
       local key = GetBindingKey("CLICK WCKCast" .. i .. ":LeftButton")
       r.key:SetText("Slot " .. i .. "  " .. (key and ("|cffffffff" .. key .. "|r") or "|cff808080unbound|r"))
-      local s = WCK.char.slots[i]
+      local s = WCK.spec.slots[i]
       r.icon:SetShown(s ~= nil)
       if s then r.icon:SetTexture(WCK.SpellIcon(s) or "Interface\\Icons\\INV_Misc_QuestionMark") end
       r.spell:GenerateMenu()
@@ -165,9 +165,9 @@ table.insert(WCK.settingsTabs, { title = "Alt clicks", hint = "Extra spells on t
   WCK.Header(page, "SHIFT+CLICK", 14 + 148 + 134, y - 2)
   local rows = {}
   local function Set(spell, key, name)
-    local a = WCK.char.alts[spell] or {}
+    local a = WCK.spec.alts[spell] or {}
     a[key] = name
-    WCK.char.alts[spell] = next(a) and a or nil
+    WCK.spec.alts[spell] = next(a) and a or nil
     WCK.Refresh()
     if InCombatLockdown() then WCK.Print("alt click change applies after combat") end
   end
@@ -175,7 +175,7 @@ table.insert(WCK.settingsTabs, { title = "Alt clicks", hint = "Extra spells on t
     dd:SetupMenu(function(_, root)
       local spell = dd:GetParent().spell
       if not spell then return end
-      local function cur() local a = WCK.char.alts[spell]; return a and a[key] end
+      local function cur() local a = WCK.spec.alts[spell]; return a and a[key] end
       root:CreateRadio("(none)", function() return cur() == nil end, function() Set(spell, key, nil) end)
       SpellMenu(root, function(name) return cur() == name end, function(name) Set(spell, key, name) end)
     end)
@@ -195,7 +195,7 @@ table.insert(WCK.settingsTabs, { title = "Alt clicks", hint = "Extra spells on t
     rows[i] = r
   end
   table.insert(win.syncs, { Sync = function()
-    local list = WCK.BarSpells(WCK.char.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core)
+    local list = WCK.BarSpells(WCK.spec.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core)
     for i, r in ipairs(rows) do
       local e = list[i]
       r.spell = e and e.spell

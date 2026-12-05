@@ -168,4 +168,27 @@ rb = WCK.RowButtons(2, 3); eq(rb.up, true, "mid: up"); eq(rb.down, true, "mid: d
 rb = WCK.RowButtons(3, 3); eq(rb.up, true, "last: up"); eq(rb.down, false, "last: no down")
 rb = WCK.RowButtons(1, 1); eq(rb.up, false, "single: no up"); eq(rb.down, false, "single: no down")
 
+-- dual spec: migration and set filling
+local old = { rules = { { spell = "Corruption", cond = "ready" } }, slots = { "Fear" },
+  alts = { Corruption = { right = "Fear" } }, activeSpec = 1 }
+local mig = WCK.MigrateSpecs(old)
+eq(mig.specs[1].rules[1].spell, "Corruption", "migrate: rules into set 1")
+eq(mig.specs[1].slots[1], "Fear", "migrate: slots into set 1")
+eq(mig.specs[1].alts.Corruption.right, "Fear", "migrate: alts into set 1")
+eq(mig.rules, nil, "migrate: top-level rules cleared"); eq(mig.slots, nil, "migrate: slots cleared")
+eq(mig.alts, nil, "migrate: alts cleared")
+eq(mig.specs[2], nil, "migrate: no set 2 yet")
+local again = WCK.MigrateSpecs(mig)
+eq(again.specs[1].rules[1].spell, "Corruption", "migrate: second run no-op")
+local fresh = WCK.MigrateSpecs(nil)
+eq(type(fresh.specs), "table", "migrate: nil char")
+eq(fresh.specs[1].rules, nil, "migrate: nil char leaves rules for FillSpec")
+local defs = { { spell = "Shadow Bolt", cond = "ready" } }
+local f = WCK.FillSpec(nil, defs)
+eq(f.rules[1].spell, "Shadow Bolt", "fill: rules from defaults")
+eq(next(f.slots), nil, "fill: empty slots"); eq(next(f.alts), nil, "fill: empty alts")
+f.rules[1].spell = "Fear"; eq(defs[1].spell, "Shadow Bolt", "fill: defaults not aliased")
+local keep = WCK.FillSpec({ rules = {} }, defs)
+eq(#keep.rules, 0, "fill: saved empty rule list kept")
+
 print("all tests passed")
