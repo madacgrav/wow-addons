@@ -191,4 +191,22 @@ f.rules[1].spell = "Fear"; eq(defs[1].spell, "Shadow Bolt", "fill: defaults not 
 local keep = WCK.FillSpec({ rules = {} }, defs)
 eq(#keep.rules, 0, "fill: saved empty rule list kept")
 
+-- dual spec: copy, pick, seed
+local src = { rules = { { spell = "Corruption", cond = "ready" } }, slots = { [2] = "Fear" },
+  alts = { Corruption = { right = "Fear" } } }
+local cp = WCK.CopySpec(src)
+eq(cp.rules[1].spell, "Corruption", "copy: rules"); eq(cp.slots[2], "Fear", "copy: sparse slot")
+eq(cp.alts.Corruption.right, "Fear", "copy: alts")
+cp.rules[1].spell = "X"; cp.slots[2] = "Y"; cp.alts.Corruption.right = "Z"
+eq(src.rules[1].spell, "Corruption", "copy: rules deep"); eq(src.slots[2], "Fear", "copy: slots deep")
+eq(src.alts.Corruption.right, "Fear", "copy: alts deep")
+eq(WCK.PickSpec(2), 2, "pick 2"); eq(WCK.PickSpec(1), 1, "pick 1")
+eq(WCK.PickSpec(nil), 1, "pick nil"); eq(WCK.PickSpec(3), 1, "pick 3")
+local specs = { [1] = { rules = { { spell = "Corruption", cond = "ready" } }, slots = {}, alts = {} } }
+local s2 = WCK.SeedSpec(specs, 2, defs)
+eq(s2.rules[1].spell, "Corruption", "seed: set 2 copies set 1"); eq(specs[2], s2, "seed: stored")
+s2.rules[1].spell = "Fear"; eq(specs[1].rules[1].spell, "Corruption", "seed: no aliasing")
+eq(WCK.SeedSpec(specs, 2, defs).rules[1].spell, "Fear", "seed: existing set kept")
+local lone = {}; eq(WCK.SeedSpec(lone, 1, defs).rules[1].spell, "Shadow Bolt", "seed: empty specs fill defaults")
+
 print("all tests passed")

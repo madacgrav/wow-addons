@@ -246,3 +246,22 @@ function WCK.FillSpec(set, rulesDefault)
   if type(set.alts) ~= "table" then set.alts = {} end
   return set
 end
+
+-- deep copy of a set: no table shared between the two specs
+function WCK.CopySpec(set)
+  local slots, alts = {}, {}
+  for i, s in pairs(set.slots or {}) do slots[i] = s end
+  for spell, a in pairs(set.alts or {}) do alts[spell] = { right = a.right, shift = a.shift } end
+  return { rules = WCK.CopyRules(set.rules or {}), slots = slots, alts = alts }
+end
+
+-- 2 only for exactly 2; anything else (nil, 1, out of range) is 1
+function WCK.PickSpec(i) return i == 2 and 2 or 1 end
+
+-- make specs[i] usable: first use copies the other set, else fill gaps; returns the set
+function WCK.SeedSpec(specs, i, rulesDefault)
+  local other = specs[3 - i]
+  if specs[i] == nil and other ~= nil then specs[i] = WCK.CopySpec(WCK.FillSpec(other, rulesDefault)) end
+  specs[i] = WCK.FillSpec(specs[i], rulesDefault)
+  return specs[i]
+end

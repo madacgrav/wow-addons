@@ -215,6 +215,30 @@ local function Build()
   WCK.MakeDialogMovable(win, "settings", 0, 0)
   tinsert(UISpecialFrames, "WCKSettings") -- Escape closes it
   win.syncs = {}
+  -- spec row: which set the Rotation / Cast slots / Alt clicks tabs edit
+  local specRow = { btn = {} }
+  local label = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  label:SetPoint("TOPLEFT", 14, -33); label:SetText("SPEC")
+  for i = 1, 2 do
+    local b = WCK.Button(win, "Spec " .. i, 64, function() WCK.SetSpec(i) end)
+    b:SetPoint("TOPLEFT", 46 + (i - 1) * 68, -28)
+    b.line = b:CreateTexture(nil, "OVERLAY"); b.line:SetColorTexture(unpack(WCK.THEME.accent))
+    b.line:SetPoint("BOTTOMLEFT", 1, 1); b.line:SetPoint("BOTTOMRIGHT", -1, 1); b.line:SetHeight(2)
+    b:HookScript("OnLeave", function(self)
+      if self.line:IsShown() then self:GetFontString():SetTextColor(unpack(WCK.THEME.accent)) end
+    end)
+    WCK.Tip(b, "Spec " .. i, "Edit and use the Spec " .. i .. " rules, cast slots and alt clicks.")
+    specRow.btn[i] = b
+  end
+  function specRow:Sync()
+    for i, b in ipairs(self.btn) do
+      local on = WCK.char.activeSpec == i
+      b.line:SetShown(on)
+      b:GetFontString():SetTextColor(unpack(on and WCK.THEME.accent or WCK.THEME.text))
+    end
+  end
+  table.insert(win.syncs, specRow)
+  win.specRow = specRow
   local tabs, pages, n = {}, {}, #WCK.settingsTabs
   local tw = (460 - 24 - (n - 1) * 4) / n
   local function Select(i)
@@ -227,7 +251,7 @@ local function Build()
   end
   for i, t in ipairs(WCK.settingsTabs) do
     local b = WCK.Button(win, t.title, tw, function() Select(i) end)
-    b:SetPoint("TOPLEFT", 12 + (i - 1) * (tw + 4), -28)
+    b:SetPoint("TOPLEFT", 12 + (i - 1) * (tw + 4), -56)
     b.line = b:CreateTexture(nil, "OVERLAY"); b.line:SetColorTexture(unpack(WCK.THEME.accent))
     b.line:SetPoint("BOTTOMLEFT", 1, 1); b.line:SetPoint("BOTTOMRIGHT", -1, 1); b.line:SetHeight(2)
     -- Button's OnLeave resets the text colour; keep the active tab green
@@ -235,7 +259,7 @@ local function Build()
       if self.line:IsShown() then self:GetFontString():SetTextColor(unpack(WCK.THEME.accent)) end
     end)
     local p = CreateFrame("Frame", nil, win)
-    p:SetPoint("TOPLEFT", 0, -56); p:SetPoint("BOTTOMRIGHT", 0, 0)
+    p:SetPoint("TOPLEFT", 0, -84); p:SetPoint("BOTTOMRIGHT", 0, 0)
     local hint = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", 16, -4); hint:SetPoint("RIGHT", -16, 0); hint:SetJustifyH("LEFT"); hint:SetText(t.hint)
     t.build(p, win)
@@ -246,6 +270,8 @@ local function Build()
   Select(WCK.db.settingsTab)
   win:Hide()
 end
+
+function WCK.SyncSettings() if win then win:Sync() end end
 
 function WCK.ToggleSettings()
   if not win then Build() end

@@ -249,12 +249,22 @@ function WCK.IsDead(unit)
   return ok and not WCK.Secret(d) and d == true
 end
 
-table.insert(WCK.inits, function()
-  -- active set: clamp the index, fill missing parts (rules from defaults, not via MergeDefaults)
+-- the one way to change the active set; secure buttons follow on the next out-of-combat Refresh
+function WCK.SetSpec(i)
   local c = WCK.char
-  if c.activeSpec ~= 2 then c.activeSpec = 1 end
-  c.specs[c.activeSpec] = WCK.FillSpec(c.specs[c.activeSpec], WCK.DATA.defaultRules)
-  WCK.spec = c.specs[c.activeSpec]
+  i = WCK.PickSpec(i)
+  WCK.spec = WCK.SeedSpec(c.specs, i, WCK.DATA.defaultRules)
+  c.activeSpec = i
+  WCK.Refresh()
+  if WCK.SyncSettings then WCK.SyncSettings() end
+  if InCombatLockdown() then WCK.Print("spec change applies after combat") end
+end
+
+table.insert(WCK.inits, function()
+  -- active set: clamp the index, seed/fill missing parts (rules from defaults, not via MergeDefaults)
+  local c = WCK.char
+  c.activeSpec = WCK.PickSpec(c.activeSpec)
+  WCK.spec = WCK.SeedSpec(c.specs, c.activeSpec, WCK.DATA.defaultRules)
   WCK.ScanSpellbook()
   WCK.On("SPELLS_CHANGED", function() WCK.ScanSpellbook(); WCK.Refresh() end)
   WCK.map = WCK.NewCastMap()

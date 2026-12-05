@@ -133,11 +133,11 @@ eq(#keep.rules, 0, "fill: saved empty rule list kept")
 - [x] Deploy with robocopy.
 
 #### Manual
-- [ ] After `/reload` on an existing warlock, the rotation rules, cast slots and alt clicks match the state before the change.
-- [ ] The rotation bar and the core suggestion behave as before.
-- [ ] The mouseover slot keys cast the same spells as before.
-- [ ] `/wck probe` prints a `specGroup: …` line. Record its value in `thoughts/qrspi/2026-12-05-wck-dual-spec/probe-notes.md`.
-- [ ] `/wck config` shows all tabs populated, and editing a rule, a slot or an alt still applies.
+- [x] After `/reload` on an existing warlock, the rotation rules, cast slots and alt clicks match the state before the change.
+- [x] The rotation bar and the core suggestion behave as before.
+- [x] The mouseover slot keys cast the same spells as before.
+- [x] `/wck probe` prints a `specGroup: …` line. Record its value in `thoughts/qrspi/2026-12-05-wck-dual-spec/probe-notes.md`.
+- [x] `/wck config` shows all tabs populated, and editing a rule, a slot or an alt still applies.
 
 ---
 
@@ -240,7 +240,7 @@ end
 
 ### Verification
 #### Automated
-- [ ] Add tests to `tests/run.lua`:
+- [x] Add tests to `tests/run.lua`:
   ```lua
   -- dual spec: copy, pick, seed
   local src = { rules = { { spell = "Corruption", cond = "ready" } }, slots = { [2] = "Fear" }, alts = { Corruption = { right = "Fear" } } }
@@ -256,10 +256,10 @@ end
   eq(WCK.SeedSpec(specs, 2, defs).rules[1].spell, "Fear", "seed: existing set kept")
   local lone = {}; eq(WCK.SeedSpec(lone, 1, defs).rules[1].spell, "Shadow Bolt", "seed: empty specs fill defaults")
   ```
-- [ ] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
-- [ ] `luac -p WarlockCombatKit/*.lua` prints nothing.
-- [ ] Lint shows no new warnings.
-- [ ] Deploy with robocopy.
+- [x] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
+- [x] `luac -p WarlockCombatKit/*.lua` prints nothing.
+- [x] Lint shows no new warnings.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] `/wck config` shows a `SPEC [Spec 1] [Spec 2]` row above the tabs. Spec 1 is underlined, and the tabs and pages are not clipped. Check that the Alt clicks page shows all its rows.
