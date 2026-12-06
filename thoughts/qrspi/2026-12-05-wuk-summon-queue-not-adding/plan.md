@@ -185,11 +185,11 @@ The spellbook name doesn't match `"Ritual of Summoning"` (`Core.lua:53`).
 #### Automated
 - [x] Test command prints `all tests passed`, including any new tests from branch A.
 - [x] Commit: `WUK summon phase 2: fix Forever first+surname name matching`.
-- [ ] Deploy with robocopy.
+- [x] Deploy with robocopy.
 
 #### Manual
-- [ ] In a party, a member types `123` or `summon` in party chat, and a row appears.
-- [ ] Left-click the row: it targets the member and casts Ritual of Summoning. After a successful ritual the row is removed.
+- [x] In a party, a member types `123` or `summon` in party chat, and a row appears.
+- [x] Left-click the row: it targets the member and casts Ritual of Summoning. After a successful ritual the row is removed.
 - [ ] In a raid, the same check passes with raid chat.
 
 ---
@@ -279,9 +279,9 @@ eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 700, 600, grp), false
 
 ### Verification
 #### Automated
-- [ ] Test command prints `all tests passed`.
-- [ ] Commit: `WUK summon phase 3: guild guests with invite rows`.
-- [ ] Deploy with robocopy.
+- [x] Test command prints `all tests passed`.
+- [x] Commit: `WUK summon phase 3: guild guests with invite rows`.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] In a party, a guildie outside the group types `summon` in guild chat. A row appears with a grey `invite` tag and no class icon.

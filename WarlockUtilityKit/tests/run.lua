@@ -142,5 +142,12 @@ eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
 eq(WUK.JoinName("Echo", "Lalia"), "Echo Lalia", "first + surname")
 eq(WUK.JoinName("Echo", ""), "Echo", "empty surname")
 eq(WUK.JoinName("Echo", nil), "Echo", "no surname")
+-- Guild guests
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Bob", grp), "guest", "guild outsider is guest")
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Ann", grp), "member", "guild member in group")
+eq(WUK.SummonAccept("CHAT_MSG_WHISPER", "Bob", grp), nil, "whisper outsider dropped")
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Bob", {}), "guest", "solo guild is guest")
+eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 150, 600, grp), true, "guest survives roster")
+eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 700, 600, grp), false, "guest expires")
 
 print("all tests passed")

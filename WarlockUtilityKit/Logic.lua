@@ -66,9 +66,10 @@ function WUK.QueuePrune(list, keep)
 end
 
 -- inGroup: set of group member names, or nil when membership is unknown (secret names) - then only TTL applies
+-- guests (guild requests from outside the group) survive roster prunes; TTL still applies
 function WUK.QueueKeep(r, now, ttl, inGroup)
   if now - (r.at or 0) >= ttl then return false end
-  return inGroup == nil or inGroup[r.name] == true
+  return inGroup == nil or inGroup[r.name] == true or r.guest == true
 end
 
 -- Forever names are "First Last": UnitName returns the surname where retail returns a realm.
@@ -79,9 +80,11 @@ function WUK.JoinName(first, second)
   return first
 end
 
--- "member" when the sender is in the group or membership is unknown (nil roster); else nil + reason
+-- "member" when the sender is in the group or membership is unknown (nil roster);
+-- "guest" for guild chat from outside the group; else nil + reason
 function WUK.SummonAccept(event, name, group)
   if group == nil or group[name] then return "member" end
+  if event == "CHAT_MSG_GUILD" then return "guest" end
   return nil, "not in group"
 end
 
