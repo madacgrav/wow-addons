@@ -402,7 +402,7 @@ end
 - [x] Tick it. The active spec jumps to the probed `specGroup` (likely Spec 1), and the Spec 1/2 buttons grey out.
 - [x] Untick it. The buttons work again.
 - [x] `/reload` with Follow ticked: it is still ticked, and the active spec matches the game group.
-- [x] If Forever offers a talent-group swap, swapping it switches the set. If not, note "untestable: no dual spec on Forever" in `probe-notes.md`.
+- [ ] (untested for now) If Forever offers a talent-group swap, swapping it switches the set. If not, note "untestable: no dual spec on Forever" in `probe-notes.md`.
 
 ---
 
