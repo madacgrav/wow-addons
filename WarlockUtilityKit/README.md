@@ -67,12 +67,13 @@ If you haven't learned the chosen pet, the button summons the Imp. The pet choic
 
 ## Summon queue
 
-When a member of your party or raid writes a message containing the word `123`, `sum`, `summon` or `port` (in party, raid, guild, say or whisper), they're added to the summon queue. Requests from people outside your group are ignored. The queue window appears automatically while anyone is waiting. To open it by hand, even when it's empty, use **Summon queue** in Settings or `/wuk summon` (not in combat).
+When a member of your party or raid writes a message containing the word `123`, `sum`, `summon` or `port` (in party, raid, guild, say or whisper), they're added to the summon queue. Guild members outside your group who ask in guild chat are queued with an `invite` tag: click the row to invite them, and it becomes a summon row once they join. Requests from anyone else outside your group are ignored. The queue window appears automatically while anyone is waiting. To open it by hand, even when it's empty, use **Summon queue** in Settings or `/wuk summon` (not in combat).
 
 - Up to 10 people. Entries expire after 10 minutes, and people who leave the group drop off the queue.
 - Each row shows the player's name in their class colour, their zone (in raids) and, in red, why a summon would fail right now: `offline`, `dead`, `already here`, `no shard` or `need 2 helpers`.
 - **Click** a row to target the player and cast Ritual of Summoning.
 - **Ctrl+click** to target only.
+- **Click** an `invite` row to invite that player.
 - **Right-click** to remove the player from the queue.
 - When a ritual succeeds, the row you clicked is removed from the queue, even if you cast something else in between. A failed or interrupted ritual leaves the row in place.
 - Hover the title bar for a reminder of the clicks. Shift+drag the window to move it.
@@ -147,6 +148,7 @@ Settings opens beside the assignment board. Drag either window to move it; both 
 | `/wuk reset` | Reset frame positions (then `/reload`) |
 | `/wuk pet <imp\|voidwalker\|succubus\|incubus\|felhunter>` | Set the preferred pet |
 | `/wuk probe` | Print diagnostics (for bug reports) |
+| `/wuk debug` | Toggle summon-queue diagnostics (why a request was not queued) |
 
 `show`, `hide`, `dock`, `spin`, `collapse` and `summon` are refused in combat.
 

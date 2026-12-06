@@ -128,11 +128,11 @@ end
 function WUK.UnitFull(unit)
   local n, realm = UnitName(unit)
   if not n or WUK.Secret(n) then return nil end
-  return Ambiguate((realm and realm ~= "") and (n .. "-" .. realm) or n, "none")
+  return WUK.JoinName(n, realm)
 end
 
 function WUK.GroupWarlocks()
-  local me = UnitName("player")
+  local me = WUK.UnitFull("player")
   local list = { me }
   for _, u in ipairs(WUK.GroupUnits()) do
     local n, class = WUK.UnitFull(u), select(2, UnitClass(u)) -- classFilename is never secret
@@ -183,6 +183,7 @@ function WUK.Probe()
   P("pet family", UnitExists("pet") and S(UnitCreatureFamily("pet")) or "none")
   P("combat", InCombatLockdown())
   P("chat lockdown", C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() or "n/a")
+  P("ritual", WUK.known.ritual or "not known")
   for _, n in ipairs(PROBE_SPELLS) do
     local ok, lvl = pcall(function() return C_Secrets.GetSpellAuraSecrecy(n) end) -- C_Secrets may be absent
     P("secrecy " .. n, ok and S(lvl) or "n/a")
@@ -257,6 +258,7 @@ SlashCmdList.WARLOCKUTILITYKIT = function(msg)
     WUK.char.pet = arg; WUK.Print("preferred pet: " .. arg); WUK.Refresh()
   elseif cmd == "config" then WUK.ToggleSettings()
   elseif cmd == "probe" then WUK.Probe()
+  elseif cmd == "debug" then WUK.debug = not WUK.debug; WUK.Print("debug " .. (WUK.debug and "on" or "off"))
   elseif cmd == "board" then WUK.ToggleBoard()
   elseif cmd == "summon" then WUK.ToggleSummon()
   elseif cmd == "lead" then WUK.ClaimLead()
@@ -268,5 +270,5 @@ SlashCmdList.WARLOCKUTILITYKIT = function(msg)
   elseif cmd == "spin" or cmd == "collapse" then
     if InCombatLockdown() then return WUK.Print("not in combat") end
     WUK.db[cmd] = not WUK.db[cmd]; WUK.Print("ring " .. cmd .. " " .. (WUK.db[cmd] and "on" or "off")); WUK.Refresh()
-  else WUK.Print("/wuk config | board | summon | lead | dock | spin | collapse | show | hide | lock | reset | probe | pet <" .. table.concat(WUK.PETS, "|") .. ">") end
+  else WUK.Print("/wuk config | board | summon | lead | dock | spin | collapse | show | hide | lock | reset | probe | debug | pet <" .. table.concat(WUK.PETS, "|") .. ">") end
 end

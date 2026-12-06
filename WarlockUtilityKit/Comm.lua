@@ -29,7 +29,7 @@ table.insert(WUK.inits, function()
   WUK.On("CHAT_MSG_ADDON", function(prefix, text, _, sender)
     if prefix ~= PREFIX or WUK.Secret(text) or WUK.Secret(sender) then return end
     local name = Ambiguate(sender, "none")
-    if name == UnitName("player") then return end
+    if name == WUK.UnitFull("player") then return end
     local m = WUK.Decode(text)
     if m and WUK.OnBoardMessage then WUK.OnBoardMessage(name, m) end
   end)

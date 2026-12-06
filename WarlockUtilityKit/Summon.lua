@@ -56,15 +56,24 @@ function WUK.UpdateSummonRows()
   for i, row in ipairs(rows) do
     local r = queue[i]
     if r and WUK.known.ritual then
-      local ctx, zone = Context(r.name)
-      row:SetAttribute("macrotext1", "/target " .. r.name .. "\n/cast " .. WUK.known.ritual)
-      row:SetAttribute("ctrl-macrotext1", "/target " .. r.name)
+      if group == nil or group[r.name] then -- in group (a guest who joined counts): summon row
+        row.guest = nil
+        local ctx, zone = Context(r.name)
+        row:SetAttribute("macrotext1", "/target " .. r.name .. "\n/cast " .. WUK.known.ritual)
+        row:SetAttribute("ctrl-macrotext1", "/target " .. r.name)
+        local c = ctx.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[ctx.class]
+        local shown = (c and c.colorStr) and ("|c" .. c.colorStr .. r.name .. "|r") or r.name
+        local tc = ctx.class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[ctx.class]
+        if tc then row.icon:SetTexCoord(unpack(tc)); row.icon:Show() else row.icon:Hide() end
+        row.text:SetText(shown .. "  |cffaaaaaa" .. (zone or "?") .. "|r  |cffff6060" .. (WUK.SummonFailure(ctx) or "") .. "|r")
+      else -- guild guest outside the group: invite row
+        row.guest = true
+        row:SetAttribute("macrotext1", "/invite " .. r.name)
+        row:SetAttribute("ctrl-macrotext1", "/invite " .. r.name)
+        row.icon:Hide()
+        row.text:SetText(r.name .. "  |cffaaaaaainvite|r")
+      end
       row.name = r.name
-      local c = ctx.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[ctx.class]
-      local shown = (c and c.colorStr) and ("|c" .. c.colorStr .. r.name .. "|r") or r.name
-      local tc = ctx.class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[ctx.class]
-      if tc then row.icon:SetTexCoord(unpack(tc)); row.icon:Show() else row.icon:Hide() end
-      row.text:SetText(shown .. "  |cffaaaaaa" .. (zone or "?") .. "|r  |cffff6060" .. (WUK.SummonFailure(ctx) or "") .. "|r")
       row:Show()
     else
       row:Hide()
@@ -82,13 +91,21 @@ function WUK.ToggleSummon()
   WUK.UpdateSummonRows()
 end
 
-local function OnChat(text, sender)
-  if WUK.Secret(text) or WUK.Secret(sender) or not WUK.IsSummonRequest(text) then return end
+local function Drop(name, reason)
+  if WUK.debug then WUK.Print("summon: dropped " .. name .. " (" .. reason .. ")") end
+end
+
+local function OnChat(event, text, sender)
+  if WUK.Secret(text) then return Drop("?", "secret text") end
+  if not WUK.IsSummonRequest(text) then return end
+  if WUK.Secret(sender) then return Drop("?", "secret sender") end
   local name = Ambiguate(sender, "none")
-  if name == UnitName("player") then return end
-  local group = GroupNames()
-  if group and not group[name] then return end -- only queue party/raid members
-  if WUK.QueueAdd(queue, name, MAX) then queue[#queue].at = time() end
+  if name == UnitFull("player") then return Drop(name, "self") end
+  local kind, why = WUK.SummonAccept(event, name, GroupNames())
+  if not kind then return Drop(name, why) end
+  if WUK.QueueAdd(queue, name, MAX) then
+    local r = queue[#queue]; r.at = time(); r.guest = (kind == "guest") or nil
+  else Drop(name, "already queued or full") end
   WUK.UpdateSummonRows() -- no-op in combat; PLAYER_REGEN_ENABLED -> Refresh applies it
 end
 
@@ -106,6 +123,7 @@ table.insert(WUK.inits, function()
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine("Summon queue")
     GameTooltip:AddLine("Click: summon   Ctrl-click: target   Right-click: remove", 1, 1, 1)
+    GameTooltip:AddLine("Guild requests from outside the group: click to invite", 0.7, 0.7, 0.7)
     GameTooltip:AddLine("Shift-drag: move", 0.7, 0.7, 0.7)
     GameTooltip:Show()
   end)
@@ -131,13 +149,15 @@ table.insert(WUK.inits, function()
       if button == "RightButton" and not down and self.name then WUK.QueueRemove(queue, self.name); WUK.UpdateSummonRows() end
     end)
     row:SetScript("PreClick", function(self, button)
-      if button == "LeftButton" and not IsControlKeyDown() and self.name then pendingSummon = self.name end
+      if button == "LeftButton" and not IsControlKeyDown() and self.name and not self.guest then pendingSummon = self.name end
     end)
     rows[i] = row
   end
   panel:Hide()
   for _, e in ipairs({ "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-                       "CHAT_MSG_GUILD", "CHAT_MSG_SAY", "CHAT_MSG_WHISPER" }) do WUK.On(e, OnChat) end
+                       "CHAT_MSG_GUILD", "CHAT_MSG_SAY", "CHAT_MSG_WHISPER" }) do
+    WUK.On(e, function(text, sender) OnChat(e, text, sender) end)
+  end
   WUK.On("GROUP_ROSTER_UPDATE", WUK.UpdateSummonRows)
   local function IsRitual(unit, spellID)
     return unit == "player" and WUK.known.ritual and WUK.SpellName(spellID) == WUK.known.ritual

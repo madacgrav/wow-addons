@@ -2,6 +2,16 @@
 
 All notable changes to this addon. Versions match `## Version` in `WarlockUtilityKit.toc`; each version is published as a `wuk-vX.Y.Z` GitHub release.
 
+## [0.5.1] — 2026-12-05
+
+### Fixed
+- **Summon queue.** Party and raid members are queued again. WoW Forever names are "First Last", and the addon read the surname as a realm, so no group member ever matched the chat sender. The same fix applies to the assignment board (who you are, ignoring your own messages), the raid warlock list and the healthstone trade partner.
+
+### Added
+- **Guild summon requests.** Guild members outside your group who ask in guild chat join the queue with an `invite` tag. Click the row to invite them; once they join it becomes a normal summon row. They stay until the 10-minute expiry, a summon or a right-click.
+- **`/wuk debug`.** Prints why a summon request was not queued (secret chat, self, not in group, already queued or full). Off at every login.
+- `/wuk probe` shows whether Ritual of Summoning is known.
+
 ## [0.5.0] — 2026-11-16
 
 ### Added

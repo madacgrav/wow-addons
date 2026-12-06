@@ -131,5 +131,23 @@ eq(WUK.QueueKeep({ name = "Bob", at = 100 }, 150, 600, nil), true, "unknown rost
 eq(WUK.SummonTarget("Ann", "Bob"), "Ann", "clicked row wins")
 eq(WUK.SummonTarget(nil, "Bob"), "Bob", "manual cast fallback")
 eq(WUK.SummonTarget(nil, nil), nil, "no target")
+-- Summon accept (channel-aware)
+eq(WUK.SummonAccept("CHAT_MSG_PARTY", "Ann", grp), "member", "party member")
+eq(WUK.SummonAccept("CHAT_MSG_RAID", "Bob", nil), "member", "unknown roster accepts")
+eq(select(2, WUK.SummonAccept("CHAT_MSG_SAY", "Bob", grp)), "not in group", "say non-member reason")
+eq(WUK.SummonAccept("CHAT_MSG_PARTY", "Bob", {}), nil, "solo drops")
+eq(WUK.IsSummonRequest("summon!"), true, "punctuation")
+eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
+-- Forever names: UnitName returns first + surname; chat sender is "First Last"
+eq(WUK.JoinName("Echo", "Lalia"), "Echo Lalia", "first + surname")
+eq(WUK.JoinName("Echo", ""), "Echo", "empty surname")
+eq(WUK.JoinName("Echo", nil), "Echo", "no surname")
+-- Guild guests
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Bob", grp), "guest", "guild outsider is guest")
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Ann", grp), "member", "guild member in group")
+eq(WUK.SummonAccept("CHAT_MSG_WHISPER", "Bob", grp), nil, "whisper outsider dropped")
+eq(WUK.SummonAccept("CHAT_MSG_GUILD", "Bob", {}), "guest", "solo guild is guest")
+eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 150, 600, grp), true, "guest survives roster")
+eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 700, 600, grp), false, "guest expires")
 
 print("all tests passed")
