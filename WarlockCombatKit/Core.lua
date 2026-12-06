@@ -260,6 +260,14 @@ function WCK.SetSpec(i)
   if InCombatLockdown() then WCK.Print("spec change applies after combat") end
 end
 
+-- overwrite the active set with a deep copy of the other one
+function WCK.CopyFromOtherSpec()
+  local c, a = WCK.char, WCK.char.activeSpec
+  local other = WCK.SeedSpec(c.specs, 3 - a, WCK.DATA.defaultRules)
+  c.specs[a] = WCK.CopySpec(other)
+  WCK.SetSpec(a) -- re-points WCK.spec at the new table, refreshes, syncs
+end
+
 table.insert(WCK.inits, function()
   -- active set: clamp the index, seed/fill missing parts (rules from defaults, not via MergeDefaults)
   local c = WCK.char

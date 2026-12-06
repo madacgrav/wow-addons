@@ -262,11 +262,11 @@ end
 - [x] Deploy with robocopy.
 
 #### Manual
-- [ ] `/wck config` shows a `SPEC [Spec 1] [Spec 2]` row above the tabs. Spec 1 is underlined, and the tabs and pages are not clipped. Check that the Alt clicks page shows all its rows.
-- [ ] Click Spec 2. Its rules, slots and alts are identical to Spec 1.
-- [ ] Change a rule, a cast slot and an alt click in Spec 2. Click Spec 1: the originals are back, and the bar icons, the core suggestion and the slot macro casts swap too.
-- [ ] `/reload` with Spec 2 active: Spec 2 is still active, with its edits.
-- [ ] Start combat on a target dummy and flip specs. The chat says "spec change applies after combat", and the core suggestion changes at once. The bar buttons update after leaving combat.
+- [x] `/wck config` shows a `SPEC [Spec 1] [Spec 2]` row above the tabs. Spec 1 is underlined, and the tabs and pages are not clipped. Check that the Alt clicks page shows all its rows.
+- [x] Click Spec 2. Its rules, slots and alts are identical to Spec 1.
+- [x] Change a rule, a cast slot and an alt click in Spec 2. Click Spec 1: the originals are back, and the bar icons, the core suggestion and the slot macro casts swap too.
+- [x] `/reload` with Spec 2 active: Spec 2 is still active, with its edits.
+- [x] Start combat on a target dummy and flip specs. The chat says "spec change applies after combat", and the core suggestion changes at once. The bar buttons update after leaving combat.
 
 ---
 
@@ -313,10 +313,10 @@ end
 
 ### Verification
 #### Automated
-- [ ] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`. `CopySpec` and `SeedSpec` are already covered.
-- [ ] `luac -p WarlockCombatKit/*.lua` prints nothing.
-- [ ] Lint shows no new warnings. Add `StaticPopupDialogs`, `StaticPopup_Show`, `YES` and `NO` to the command's `--globals` if luacheck flags them.
-- [ ] Deploy with robocopy.
+- [x] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`. `CopySpec` and `SeedSpec` are already covered.
+- [x] `luac -p WarlockCombatKit/*.lua` prints nothing.
+- [x] Lint shows no new warnings. Add `StaticPopupDialogs`, `StaticPopup_Show`, `YES` and `NO` to the command's `--globals` if luacheck flags them.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] Make Spec 1 and Spec 2 differ. On Spec 2, click "Copy other spec". The popup reads "Overwrite Spec 2 with a copy of Spec 1?" and appears in front of the settings window.

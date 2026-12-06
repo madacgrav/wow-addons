@@ -4,6 +4,13 @@ local win
 WCK.settingsTabs = {} -- { title, hint, build = function(page, win) }; build pushes its syncs into win.syncs
 local ROW = 26
 
+StaticPopupDialogs.WCK_COPY_SPEC = {
+  text = "Overwrite Spec %d with a copy of Spec %d?",
+  button1 = YES, button2 = NO,
+  OnAccept = function() WCK.CopyFromOtherSpec() end,
+  timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
 function WCK.Check(parent, label, y, get, onClick, tip)
   local cb = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
   cb:SetPoint("TOPLEFT", 16, y)
@@ -230,6 +237,13 @@ local function Build()
     WCK.Tip(b, "Spec " .. i, "Edit and use the Spec " .. i .. " rules, cast slots and alt clicks.")
     specRow.btn[i] = b
   end
+  local copy = WCK.Button(win, "Copy other spec", 120, function()
+    local a = WCK.char.activeSpec
+    StaticPopup_Show("WCK_COPY_SPEC", a, 3 - a)
+  end)
+  copy:SetPoint("TOPRIGHT", -12, -28)
+  WCK.Tip(copy, "Copy other spec",
+    "Replace this spec's rules, cast slots and alt clicks with a copy of the other spec.")
   function specRow:Sync()
     for i, b in ipairs(self.btn) do
       local on = WCK.char.activeSpec == i
