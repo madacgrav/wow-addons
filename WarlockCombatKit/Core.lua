@@ -22,13 +22,13 @@ end)
 
 local DEFAULTS = { locked = false, shown = true, frames = {}, minimapAngle = 240, plateMarker = false,
   procAlerts = true, procSound = true, showBar = true, settingsTab = 1 }
-local CHAR_DEFAULTS = { slots = {}, alts = {} }
+local CHAR_DEFAULTS = { activeSpec = 1, followSpec = false } -- rules/slots/alts live in char.specs[i]
 
 WCK.On("ADDON_LOADED", function(name)
   if name ~= ADDON then return end
   -- nil-safe: the Forever beta loader bug can leave these nil every session
   WarlockCombatKitDB = WCK.MergeDefaults(WarlockCombatKitDB, DEFAULTS)
-  WarlockCombatKitCharDB = WCK.MergeDefaults(WarlockCombatKitCharDB, CHAR_DEFAULTS)
+  WarlockCombatKitCharDB = WCK.MigrateSpecs(WCK.MergeDefaults(WarlockCombatKitCharDB, CHAR_DEFAULTS))
   WCK.db, WCK.char = WarlockCombatKitDB, WarlockCombatKitCharDB
 end)
 
@@ -182,7 +182,7 @@ end
 
 function WCK.BuildRuleState(now)
   local s = { known = {}, ready = {}, usable = {}, lastOnTarget = {}, proc = next(WCK.procs) ~= nil, marked = false }
-  for _, name in ipairs(WCK.RuleSpells(WCK.char.rules)) do
+  for _, name in ipairs(WCK.RuleSpells(WCK.spec.rules)) do
     if WCK.spellSet[name] then
       s.known[name] = true
       local okC, cd = pcall(C_Spell.GetSpellCooldown, name)
@@ -206,7 +206,7 @@ end
 
 table.insert(WCK.refreshers, function() -- file scope: runs after the proc refresher, before the panel's
   WCK.ruleState = WCK.BuildRuleState(GetTime())
-  WCK.next = WCK.EvalRules(WCK.char.rules, WCK.ruleState)
+  WCK.next = WCK.EvalRules(WCK.spec.rules, WCK.ruleState)
 end)
 
 -- bar cooldowns: every bar spell (rules + known tail), not just rule spells; secret fields read as unknown
@@ -230,7 +230,7 @@ WCK.onCD, WCK.cdEnd = {}, nil
 local scheduledEnd -- end time of the one pending expiry timer
 table.insert(WCK.refreshers, function() -- after WCK.next, before Rotation.lua's highlight refresher
   local spells = {}
-  for _, e in ipairs(WCK.BarSpells(WCK.char.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core)) do spells[#spells + 1] = e.spell end
+  for _, e in ipairs(WCK.BarSpells(WCK.spec.rules, WCK.DATA.tail, WCK.spellSet, WCK.DATA.core)) do spells[#spells + 1] = e.spell end
   WCK.onCD, WCK.cdEnd = WCK.BuildCooldowns(spells)
   -- SPELL_UPDATE_COOLDOWN on expiry is unverified on Forever: redraw once at the earliest readable end
   local now, e = GetTime(), WCK.cdEnd
@@ -249,9 +249,51 @@ function WCK.IsDead(unit)
   return ok and not WCK.Secret(d) and d == true
 end
 
+-- the one way to change the active set; secure buttons follow on the next out-of-combat Refresh
+function WCK.SetSpec(i)
+  local c = WCK.char
+  i = WCK.PickSpec(i)
+  WCK.spec = WCK.SeedSpec(c.specs, i, WCK.DATA.defaultRules)
+  c.activeSpec = i
+  WCK.Refresh()
+  if WCK.SyncSettings then WCK.SyncSettings() end
+  if InCombatLockdown() then WCK.Print("spec change applies after combat") end
+end
+
+-- overwrite the active set with a deep copy of the other one
+function WCK.CopyFromOtherSpec()
+  local c, a = WCK.char, WCK.char.activeSpec
+  local other = WCK.SeedSpec(c.specs, 3 - a, WCK.DATA.defaultRules)
+  c.specs[a] = WCK.CopySpec(other)
+  WCK.SetSpec(a) -- re-points WCK.spec at the new table, refreshes, syncs
+end
+
+-- game talent group, nil when the client lacks the API or hides the value
+function WCK.GameSpecGroup()
+  local api = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup
+  if not api then return nil end
+  local ok, g = pcall(api)
+  if ok and not WCK.Secret(g) and type(g) == "number" then return g end
+end
+
+function WCK.SetFollowSpec(on)
+  WCK.char.followSpec = on and true or false
+  if on then WCK.SetSpec(WCK.GameSpecGroup()) else WCK.SyncSettings() end
+end
+
+WCK.On("ACTIVE_TALENT_GROUP_CHANGED", function(curr)
+  if WCK.active and WCK.char.followSpec then WCK.SetSpec(curr) end
+end)
+
 table.insert(WCK.inits, function()
-  -- not via MergeDefaults: a merged list would mix the saved rules with the defaults
-  if WCK.char.rules == nil then WCK.char.rules = WCK.CopyRules(WCK.DATA.defaultRules) end
+  -- active set: clamp the index, seed/fill missing parts (rules from defaults, not via MergeDefaults)
+  local c = WCK.char
+  c.activeSpec = WCK.PickSpec(c.activeSpec)
+  WCK.spec = WCK.SeedSpec(c.specs, c.activeSpec, WCK.DATA.defaultRules)
+  if c.followSpec then
+    c.activeSpec = WCK.PickSpec(WCK.GameSpecGroup())
+    WCK.spec = WCK.SeedSpec(c.specs, c.activeSpec, WCK.DATA.defaultRules)
+  end
   WCK.ScanSpellbook()
   WCK.On("SPELLS_CHANGED", function() WCK.ScanSpellbook(); WCK.Refresh() end)
   WCK.map = WCK.NewCastMap()
@@ -324,6 +366,10 @@ function WCK.Probe()
   local inInst, kind = IsInInstance()
   P("ctx", tostring(ver) .. " " .. tostring(build) .. " instance " .. tostring(inInst) .. " " .. tostring(kind)
     .. " combat " .. tostring(InCombatLockdown()))
+  Try("specGroup", function()
+    P("specGroup", S(C_SpecializationInfo.GetActiveSpecGroup()) .. " activeSpec " .. tostring(WCK.char.activeSpec)
+      .. " follow " .. tostring(WCK.char.followSpec))
+  end)
 
   for _, u in ipairs({ "target", "focus", "mouseover", "pettarget", "nameplate1", "nameplate2" }) do
     Try("unit " .. u, function()

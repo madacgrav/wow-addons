@@ -2,6 +2,17 @@
 
 All notable changes to this addon. Versions match `## Version` in `WarlockCombatKit.toc`; each version is published as a `wck-vX.Y.Z` GitHub release.
 
+## [0.5.0] — 2026-12-05
+
+### Added
+- Dual spec: two config sets per character (Spec 1 and Spec 2), each with its own rotation rules, cast slots and alt clicks. Pick the active set from the new SPEC row in the settings window. Spec 2 starts as a copy of Spec 1.
+- "Copy other spec" button that overwrites the active set with the other one, after a confirm.
+- "Follow game spec" option, off by default, that switches sets with your talent spec.
+- `/wck probe` reports the game spec group and the active set.
+
+### Changed
+- Saved rotation rules, cast slots and alt clicks move into Spec 1 automatically.
+
 ## [0.4.0] — 2026-11-23
 
 ### Changed

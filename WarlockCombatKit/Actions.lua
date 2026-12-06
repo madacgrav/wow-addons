@@ -16,5 +16,5 @@ end)
 -- attributes only out of combat; PLAYER_REGEN_ENABLED -> Refresh re-applies
 table.insert(WCK.refreshers, function()
   if InCombatLockdown() then return end
-  for i, b in ipairs(buttons) do b:SetAttribute("macrotext", WCK.CastMacro(WCK.char.slots[i])) end
+  for i, b in ipairs(buttons) do b:SetAttribute("macrotext", WCK.CastMacro(WCK.spec.slots[i])) end
 end)
