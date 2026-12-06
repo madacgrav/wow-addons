@@ -71,6 +71,14 @@ function WUK.QueueKeep(r, now, ttl, inGroup)
   return inGroup == nil or inGroup[r.name] == true
 end
 
+-- Forever names are "First Last": UnitName returns the surname where retail returns a realm.
+-- Chat senders arrive as "First Last", so join with a space.
+-- ponytail: assumes no cross-realm names on Forever; add realm detection if "Name-Realm" senders ever show up
+function WUK.JoinName(first, second)
+  if second and second ~= "" then return first .. " " .. second end
+  return first
+end
+
 -- "member" when the sender is in the group or membership is unknown (nil roster); else nil + reason
 function WUK.SummonAccept(event, name, group)
   if group == nil or group[name] then return "member" end

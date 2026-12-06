@@ -138,5 +138,9 @@ eq(select(2, WUK.SummonAccept("CHAT_MSG_SAY", "Bob", grp)), "not in group", "say
 eq(WUK.SummonAccept("CHAT_MSG_PARTY", "Bob", {}), nil, "solo drops")
 eq(WUK.IsSummonRequest("summon!"), true, "punctuation")
 eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
+-- Forever names: UnitName returns first + surname; chat sender is "First Last"
+eq(WUK.JoinName("Echo", "Lalia"), "Echo Lalia", "first + surname")
+eq(WUK.JoinName("Echo", ""), "Echo", "empty surname")
+eq(WUK.JoinName("Echo", nil), "Echo", "no surname")
 
 print("all tests passed")

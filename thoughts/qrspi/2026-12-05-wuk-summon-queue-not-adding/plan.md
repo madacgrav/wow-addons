@@ -110,9 +110,9 @@ eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
 
 ### Verification
 #### Automated
-- [ ] Test command prints `all tests passed`.
-- [ ] Commit: `WUK summon phase 1: channel-aware accept + /wuk debug`.
-- [ ] Deploy with robocopy (exit code 0-7).
+- [x] Test command prints `all tests passed`.
+- [x] Commit: `WUK summon phase 1: channel-aware accept + /wuk debug`.
+- [x] Deploy with robocopy (exit code 0-7).
 
 #### Manual
 - [ ] `/reload`, then `/wuk debug` prints `debug on`.
@@ -126,7 +126,24 @@ eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
 ## Phase 2: Fix the group-member failure
 Apply only the branch that matches the Phase 1 result. Record the cause here before you code it.
 
-**Cause observed:** _(fill in from the user's Phase 1 report)_
+**Cause observed (2026-12-05):** this is branch A, but the cause is not a realm.
+
+What the user saw in game:
+- `summon: dropped Echo Lalia (not in group)` printed while Echo Lalia was the party leader.
+- `UnitName("party1")` returns `"Echo", "Lalia"`. On Forever, the second value is the surname.
+- `UnitFull` built `"Echo-Lalia"`, but the chat sender is `"Echo Lalia"`. The names never matched.
+
+What was done instead of `NormName`:
+- Added `WUK.JoinName(first, second)` to `Logic.lua`. It joins the two values with a space and has tests.
+- `UnitFull` now returns `JoinName(n, realm)`.
+- Every `UnitName("player")` identity comparison now uses `UnitFull("player")`:
+  - `Summon.lua` self check.
+  - `Comm.lua:32`.
+  - `Board.lua:175`.
+  - `Core.lua` `GroupWarlocks`.
+- `Trade.lua` `TRADE_SHOW` uses `UnitFull("NPC")`.
+
+These are the same root cause in the board, comm and trade code, which is a deviation from the plan scope. `Prep.lua:49` was left as is, because it is only a display fallback.
 
 ### Changes, by observed result
 
@@ -166,8 +183,8 @@ The spellbook name doesn't match `"Ritual of Summoning"` (`Core.lua:53`).
 
 ### Verification
 #### Automated
-- [ ] Test command prints `all tests passed`, including any new tests from branch A.
-- [ ] Commit: `WUK summon phase 2: fix <cause>`.
+- [x] Test command prints `all tests passed`, including any new tests from branch A.
+- [x] Commit: `WUK summon phase 2: fix Forever first+surname name matching`.
 - [ ] Deploy with robocopy.
 
 #### Manual

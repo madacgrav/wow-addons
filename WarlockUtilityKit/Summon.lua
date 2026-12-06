@@ -91,7 +91,7 @@ local function OnChat(event, text, sender)
   if not WUK.IsSummonRequest(text) then return end
   if WUK.Secret(sender) then return Drop("?", "secret sender") end
   local name = Ambiguate(sender, "none")
-  if name == UnitName("player") then return Drop(name, "self") end
+  if name == UnitFull("player") then return Drop(name, "self") end
   local kind, why = WUK.SummonAccept(event, name, GroupNames())
   if not kind then return Drop(name, why) end
   if WUK.QueueAdd(queue, name, MAX) then queue[#queue].at = time()

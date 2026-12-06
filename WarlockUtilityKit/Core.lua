@@ -128,11 +128,11 @@ end
 function WUK.UnitFull(unit)
   local n, realm = UnitName(unit)
   if not n or WUK.Secret(n) then return nil end
-  return Ambiguate((realm and realm ~= "") and (n .. "-" .. realm) or n, "none")
+  return WUK.JoinName(n, realm)
 end
 
 function WUK.GroupWarlocks()
-  local me = UnitName("player")
+  local me = WUK.UnitFull("player")
   local list = { me }
   for _, u in ipairs(WUK.GroupUnits()) do
     local n, class = WUK.UnitFull(u), select(2, UnitClass(u)) -- classFilename is never secret

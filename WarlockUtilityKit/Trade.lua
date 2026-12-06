@@ -32,9 +32,8 @@ table.insert(WUK.inits, function()
     else Whisper(EMPTY, sender) end
   end)
   WUK.On("TRADE_SHOW", function()
-    local n, realm = UnitName("NPC")
-    if not n or WUK.Secret(n) then return end
-    local partner = Ambiguate((realm and realm ~= "") and (n .. "-" .. realm) or n, "none")
+    local partner = WUK.UnitFull("NPC")
+    if not partner then return end
     local at, slot = hsQueue[partner], WUK.counts.slots.healthstone
     if not at or time() - at >= TTL or not slot or CursorHasItem() then return end
     C_Container.PickupContainerItem(slot[1], slot[2])

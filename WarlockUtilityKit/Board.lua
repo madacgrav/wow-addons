@@ -172,7 +172,7 @@ function WUK.ToggleBoard()
 end
 
 table.insert(WUK.inits, function()
-  me = UnitName("player")
+  me = WUK.UnitFull("player")
   local saved = WUK.char.board -- restore my own plan if I was lead before /reload
   if saved and IsInGroup() then WUK.board.lead, WUK.board.rev, WUK.board.rows = me, saved.rev or 0, saved.rows or {} end
   if IsInGroup() then WUK.RequestSync() end
