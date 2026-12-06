@@ -268,11 +268,32 @@ function WCK.CopyFromOtherSpec()
   WCK.SetSpec(a) -- re-points WCK.spec at the new table, refreshes, syncs
 end
 
+-- game talent group, nil when the client lacks the API or hides the value
+function WCK.GameSpecGroup()
+  local api = C_SpecializationInfo and C_SpecializationInfo.GetActiveSpecGroup
+  if not api then return nil end
+  local ok, g = pcall(api)
+  if ok and not WCK.Secret(g) and type(g) == "number" then return g end
+end
+
+function WCK.SetFollowSpec(on)
+  WCK.char.followSpec = on and true or false
+  if on then WCK.SetSpec(WCK.GameSpecGroup()) else WCK.SyncSettings() end
+end
+
+WCK.On("ACTIVE_TALENT_GROUP_CHANGED", function(curr)
+  if WCK.active and WCK.char.followSpec then WCK.SetSpec(curr) end
+end)
+
 table.insert(WCK.inits, function()
   -- active set: clamp the index, seed/fill missing parts (rules from defaults, not via MergeDefaults)
   local c = WCK.char
   c.activeSpec = WCK.PickSpec(c.activeSpec)
   WCK.spec = WCK.SeedSpec(c.specs, c.activeSpec, WCK.DATA.defaultRules)
+  if c.followSpec then
+    c.activeSpec = WCK.PickSpec(WCK.GameSpecGroup())
+    WCK.spec = WCK.SeedSpec(c.specs, c.activeSpec, WCK.DATA.defaultRules)
+  end
   WCK.ScanSpellbook()
   WCK.On("SPELLS_CHANGED", function() WCK.ScanSpellbook(); WCK.Refresh() end)
   WCK.map = WCK.NewCastMap()

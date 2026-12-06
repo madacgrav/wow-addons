@@ -244,12 +244,20 @@ local function Build()
   copy:SetPoint("TOPRIGHT", -12, -28)
   WCK.Tip(copy, "Copy other spec",
     "Replace this spec's rules, cast slots and alt clicks with a copy of the other spec.")
+  local follow = WCK.Check(win, "Follow game spec", -28,
+    function() return WCK.char.followSpec end, WCK.SetFollowSpec,
+    "Switch with your talent spec automatically. Greyed out if this client does not report one.")
+  follow:ClearAllPoints(); follow:SetPoint("TOPLEFT", 186, -26)
+  specRow.follow = follow
   function specRow:Sync()
+    local on_follow, api = WCK.char.followSpec, WCK.GameSpecGroup() ~= nil
     for i, b in ipairs(self.btn) do
       local on = WCK.char.activeSpec == i
+      b:SetEnabled(not on_follow)
       b.line:SetShown(on)
       b:GetFontString():SetTextColor(unpack(on and WCK.THEME.accent or WCK.THEME.text))
     end
+    self.follow:SetChecked(on_follow); self.follow:SetEnabled(api or on_follow) -- a ticked box can always be unticked
   end
   table.insert(win.syncs, specRow)
   win.specRow = specRow

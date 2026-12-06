@@ -319,10 +319,10 @@ end
 - [x] Deploy with robocopy.
 
 #### Manual
-- [ ] Make Spec 1 and Spec 2 differ. On Spec 2, click "Copy other spec". The popup reads "Overwrite Spec 2 with a copy of Spec 1?" and appears in front of the settings window.
-- [ ] Cancel: nothing changes. Accept: Spec 2's tabs now match Spec 1.
-- [ ] Edit Spec 2 after copying, then flip to Spec 1: Spec 1 is unchanged.
-- [ ] `/reload`: both sets persist.
+- [x] Make Spec 1 and Spec 2 differ. On Spec 2, click "Copy other spec". The popup reads "Overwrite Spec 2 with a copy of Spec 1?" and appears in front of the settings window.
+- [x] Cancel: nothing changes. Accept: Spec 2's tabs now match Spec 1.
+- [x] Edit Spec 2 after copying, then flip to Spec 1: Spec 1 is unchanged.
+- [x] `/reload`: both sets persist.
 
 ---
 
@@ -391,11 +391,11 @@ end
 
 ### Verification
 #### Automated
-- [ ] `PickSpec` tests already exist from Phase 2.
-- [ ] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
-- [ ] `luac -p WarlockCombatKit/*.lua` prints nothing.
-- [ ] Lint shows no new warnings. Add `C_SpecializationInfo` to `--globals` if it is flagged.
-- [ ] Deploy with robocopy.
+- [x] `PickSpec` tests already exist from Phase 2.
+- [x] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
+- [x] `luac -p WarlockCombatKit/*.lua` prints nothing.
+- [x] Lint shows no new warnings. Add `C_SpecializationInfo` to `--globals` if it is flagged.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] The spec row shows "Follow game spec" between the Spec buttons and "Copy other spec", with no overlap.
