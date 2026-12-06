@@ -284,8 +284,8 @@ eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 700, 600, grp), false
 - [x] Deploy with robocopy.
 
 #### Manual
-- [ ] In a party, a guildie outside the group types `summon` in guild chat. A row appears with a grey `invite` tag and no class icon.
-- [ ] Left-click the row: the guildie gets a group invite. Confirms that `/invite` works from a secure macro on Forever.
+- [x] In a party, a guildie outside the group types `summon` in guild chat. A row appears with a grey `invite` tag and no class icon.
+- [x] Left-click the row: the guildie gets a group invite. Confirms that `/invite` works from a secure macro on Forever.
 - [ ] The guildie accepts. The row becomes a normal summon row, with class colour and failure text.
 - [ ] Click the row and summon them. A successful ritual removes the row.
 - [ ] A non-member types `123` in /say. No row appears, and with `/wuk debug` on, `(not in group)` prints.
@@ -327,10 +327,10 @@ The addon list in `docs/index.html` and the root `README.md` are unchanged, beca
 
 ### Verification
 #### Automated
-- [ ] Test command prints `all tests passed`.
-- [ ] `grep -n "0.5.1" WarlockUtilityKit/WarlockUtilityKit.toc WarlockUtilityKit/CHANGELOG.md` shows both files.
-- [ ] Commit: `WUK summon phase 4: docs and version 0.5.1`.
-- [ ] Deploy with robocopy.
+- [x] Test command prints `all tests passed`.
+- [x] `grep -n "0.5.1" WarlockUtilityKit/WarlockUtilityKit.toc WarlockUtilityKit/CHANGELOG.md` shows both files.
+- [x] Commit: `WUK summon phase 4: docs and version 0.5.1`.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] The in-game AddOns list shows Warlock Utility Kit 0.5.1.
