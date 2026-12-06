@@ -131,5 +131,12 @@ eq(WUK.QueueKeep({ name = "Bob", at = 100 }, 150, 600, nil), true, "unknown rost
 eq(WUK.SummonTarget("Ann", "Bob"), "Ann", "clicked row wins")
 eq(WUK.SummonTarget(nil, "Bob"), "Bob", "manual cast fallback")
 eq(WUK.SummonTarget(nil, nil), nil, "no target")
+-- Summon accept (channel-aware)
+eq(WUK.SummonAccept("CHAT_MSG_PARTY", "Ann", grp), "member", "party member")
+eq(WUK.SummonAccept("CHAT_MSG_RAID", "Bob", nil), "member", "unknown roster accepts")
+eq(select(2, WUK.SummonAccept("CHAT_MSG_SAY", "Bob", grp)), "not in group", "say non-member reason")
+eq(WUK.SummonAccept("CHAT_MSG_PARTY", "Bob", {}), nil, "solo drops")
+eq(WUK.IsSummonRequest("summon!"), true, "punctuation")
+eq(WUK.IsSummonRequest("123?"), true, "123 punctuation")
 
 print("all tests passed")

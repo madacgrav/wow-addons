@@ -71,6 +71,12 @@ function WUK.QueueKeep(r, now, ttl, inGroup)
   return inGroup == nil or inGroup[r.name] == true
 end
 
+-- "member" when the sender is in the group or membership is unknown (nil roster); else nil + reason
+function WUK.SummonAccept(event, name, group)
+  if group == nil or group[name] then return "member" end
+  return nil, "not in group"
+end
+
 -- the row the player clicked wins; a manual /cast falls back to the last spell target
 function WUK.SummonTarget(pending, lastCast) return pending or lastCast end
 

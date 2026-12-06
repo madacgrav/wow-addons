@@ -82,13 +82,20 @@ function WUK.ToggleSummon()
   WUK.UpdateSummonRows()
 end
 
-local function OnChat(text, sender)
-  if WUK.Secret(text) or WUK.Secret(sender) or not WUK.IsSummonRequest(text) then return end
+local function Drop(name, reason)
+  if WUK.debug then WUK.Print("summon: dropped " .. name .. " (" .. reason .. ")") end
+end
+
+local function OnChat(event, text, sender)
+  if WUK.Secret(text) then return Drop("?", "secret text") end
+  if not WUK.IsSummonRequest(text) then return end
+  if WUK.Secret(sender) then return Drop("?", "secret sender") end
   local name = Ambiguate(sender, "none")
-  if name == UnitName("player") then return end
-  local group = GroupNames()
-  if group and not group[name] then return end -- only queue party/raid members
-  if WUK.QueueAdd(queue, name, MAX) then queue[#queue].at = time() end
+  if name == UnitName("player") then return Drop(name, "self") end
+  local kind, why = WUK.SummonAccept(event, name, GroupNames())
+  if not kind then return Drop(name, why) end
+  if WUK.QueueAdd(queue, name, MAX) then queue[#queue].at = time()
+  else Drop(name, "already queued or full") end
   WUK.UpdateSummonRows() -- no-op in combat; PLAYER_REGEN_ENABLED -> Refresh applies it
 end
 
@@ -137,7 +144,9 @@ table.insert(WUK.inits, function()
   end
   panel:Hide()
   for _, e in ipairs({ "CHAT_MSG_PARTY", "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER",
-                       "CHAT_MSG_GUILD", "CHAT_MSG_SAY", "CHAT_MSG_WHISPER" }) do WUK.On(e, OnChat) end
+                       "CHAT_MSG_GUILD", "CHAT_MSG_SAY", "CHAT_MSG_WHISPER" }) do
+    WUK.On(e, function(text, sender) OnChat(e, text, sender) end)
+  end
   WUK.On("GROUP_ROSTER_UPDATE", WUK.UpdateSummonRows)
   local function IsRitual(unit, spellID)
     return unit == "player" and WUK.known.ritual and WUK.SpellName(spellID) == WUK.known.ritual
