@@ -86,7 +86,19 @@ Six key-bindable slots. Each casts its spell on the hostile mob under your mouse
 1. `/wck config` > Cast slots tab: choose a spell for each slot you want.
 2. Esc > Options > Keybindings > AddOns > Warlock Combat Kit: bind keys to "Mouseover cast slot 1–6". Shift and Ctrl modifiers work.
 
-A slot change you make in combat takes effect when combat ends. Slots are saved per character.
+A slot change you make in combat takes effect when combat ends. Slots are saved per character and per spec (see Dual spec).
+
+## Dual spec
+
+Each character has two config sets, **Spec 1** and **Spec 2**. Each set has its own rotation rules, cast slots and alt clicks. Display, alert and position settings are shared between them.
+
+- The **SPEC** row at the top of `/wck config` picks the active set. The Rotation, Cast slots and Alt clicks tabs then show and edit that set.
+- Spec 2 starts as a copy of Spec 1 the first time you pick it.
+- **Copy other spec** replaces the active set with a copy of the other one, after you confirm.
+- **Follow game spec** switches sets with your talent spec: at login, when you tick the box, and whenever you change spec. It is off by default. While it is on, the Spec 1 and Spec 2 buttons are dimmed. The box is greyed out if the client doesn't report a spec group.
+- If you switch in combat, the rotation suggestion changes right away. The bar buttons and cast slots update when combat ends.
+
+Existing settings move into Spec 1 automatically.
 
 ## Minimap button
 
@@ -96,7 +108,7 @@ A slot change you make in combat takes effect when combat ends. Slots are saved 
 
 ## Settings window
 
-`/wck config`, a left-click on the minimap button or a right-click on the Life Tap core opens the settings window. It remembers where you put it and which tab you were on. Tabs:
+`/wck config`, a left-click on the minimap button or a right-click on the Life Tap core opens the settings window. It remembers where you put it and which tab you were on. The SPEC row at the top picks the config set; see Dual spec. Tabs:
 - **General:** Show panel, Show rotation buttons, Lock panel, Mark CC'd mobs on nameplates, Proc alerts, Proc sound, and the Reset positions button.
 - **Rotation:** the rule editor.
 - **Cast slots:** the mouseover cast slots.
@@ -112,7 +124,7 @@ Hover any control for a tip.
 | `/wck show`, `/wck hide` | Show or hide the panel. |
 | `/wck lock` | Toggle the panel lock (no Shift+drag). |
 | `/wck reset` | Reset the panel position; `/reload` to apply. |
-| `/wck probe` | Print diagnostics: in-combat API facts, cast-map rows and the last 40 cast, proc and nameplate events. Also saved to `WarlockCombatKitDB.lastProbe`. |
+| `/wck probe` | Print diagnostics: the game spec group and the active set, in-combat API facts, cast-map rows and the last 40 cast, proc and nameplate events. Also saved to `WarlockCombatKitDB.lastProbe`. |
 
 ## Notes
 

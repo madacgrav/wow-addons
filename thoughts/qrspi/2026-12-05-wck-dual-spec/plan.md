@@ -434,9 +434,9 @@ end
 
 ### Verification
 #### Automated
-- [ ] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
-- [ ] Grep `## Version: 0.5.0` in `WarlockCombatKit/WarlockCombatKit.toc`: one match.
-- [ ] Deploy with robocopy.
+- [x] `lua WarlockCombatKit/tests/run.lua` prints `all tests passed`.
+- [x] Grep `## Version: 0.5.0` in `WarlockCombatKit/WarlockCombatKit.toc`: one match.
+- [x] Deploy with robocopy.
 
 #### Manual
 - [ ] Read the README dual-spec section against the in-game UI. The labels must match ("Spec 1", "Spec 2", "Copy other spec", "Follow game spec").
