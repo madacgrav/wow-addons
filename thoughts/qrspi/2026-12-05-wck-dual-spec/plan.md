@@ -398,11 +398,11 @@ end
 - [x] Deploy with robocopy.
 
 #### Manual
-- [ ] The spec row shows "Follow game spec" between the Spec buttons and "Copy other spec", with no overlap.
-- [ ] Tick it. The active spec jumps to the probed `specGroup` (likely Spec 1), and the Spec 1/2 buttons grey out.
-- [ ] Untick it. The buttons work again.
-- [ ] `/reload` with Follow ticked: it is still ticked, and the active spec matches the game group.
-- [ ] If Forever offers a talent-group swap, swapping it switches the set. If not, note "untestable: no dual spec on Forever" in `probe-notes.md`.
+- [x] The spec row shows "Follow game spec" between the Spec buttons and "Copy other spec", with no overlap.
+- [x] Tick it. The active spec jumps to the probed `specGroup` (likely Spec 1), and the Spec 1/2 buttons grey out.
+- [x] Untick it. The buttons work again.
+- [x] `/reload` with Follow ticked: it is still ticked, and the active spec matches the game group.
+- [x] If Forever offers a talent-group swap, swapping it switches the set. If not, note "untestable: no dual spec on Forever" in `probe-notes.md`.
 
 ---
 

@@ -253,7 +253,7 @@ local function Build()
     local on_follow, api = WCK.char.followSpec, WCK.GameSpecGroup() ~= nil
     for i, b in ipairs(self.btn) do
       local on = WCK.char.activeSpec == i
-      b:SetEnabled(not on_follow)
+      b:SetEnabled(not on_follow); b:SetAlpha(on_follow and 0.35 or 1) -- Button has no disabled look
       b.line:SetShown(on)
       b:GetFontString():SetTextColor(unpack(on and WCK.THEME.accent or WCK.THEME.text))
     end

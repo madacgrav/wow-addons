@@ -4,3 +4,7 @@
 - `specGroup: 1 activeSpec 1 follow false`
 - `C_SpecializationInfo.GetActiveSpecGroup()` exists, returns a plain number (not secret) on Forever.
 - Whether a group 2 exists / `ACTIVE_TALENT_GROUP_CHANGED` fires is still untested.
+
+## 2026-12-05 — phase 4 in-game check
+- "Follow game spec" switches to the game spec group; user tested a talent-group swap and the set followed.
+- Fix during verification: `WCK.Button` has no disabled look, so the Spec 1/2 buttons now dim to 0.35 alpha while Follow is on (`Settings.lua` specRow:Sync).
