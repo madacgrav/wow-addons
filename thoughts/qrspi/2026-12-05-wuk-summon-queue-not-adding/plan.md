@@ -286,8 +286,8 @@ eq(WUK.QueueKeep({ name = "Bob", at = 100, guest = true }, 700, 600, grp), false
 #### Manual
 - [x] In a party, a guildie outside the group types `summon` in guild chat. A row appears with a grey `invite` tag and no class icon.
 - [x] Left-click the row: the guildie gets a group invite. Confirms that `/invite` works from a secure macro on Forever.
-- [ ] The guildie accepts. The row becomes a normal summon row, with class colour and failure text.
-- [ ] Click the row and summon them. A successful ritual removes the row.
+- [x] The guildie accepts. The row becomes a normal summon row, with class colour and failure text.
+- [x] Click the row and summon them. A successful ritual removes the row.
 - [ ] A non-member types `123` in /say. No row appears, and with `/wuk debug` on, `(not in group)` prints.
 - [ ] Right-click a guest row: it is removed.
 
