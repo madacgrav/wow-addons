@@ -132,6 +132,8 @@ Restart the client, `/console scriptErrors 1`, then `/tb bobber test`. Record ea
 
 ## Phase 2: Settings lease and louder splash
 
+Manual checks in Phases 2 to 4 ticked on Adam's word, 2026-12-29: "all of it is working as planned".
+
 ### Changes
 
 #### 1. Values
@@ -326,15 +328,15 @@ eq((TB.ReleasePlan({ sfx = "0.4" }, want, { sfx = "1" })), nil, "release: empty 
 #### Manual
 Leave the bobber test off. Set music to about 50% and effects to about 40%, and note `/tb probe`'s setting values first.
 - [x] Cast: the splash is loud, music and ambience go quiet (Adam, 2026-12-29: "it works"; the items below were not reported one by one)
-- [ ] Recast within 10 seconds: music doesn't cut in between casts
-- [ ] Stop: volumes return after about 10 seconds
-- [ ] Move the music slider mid-cast: your new value is kept afterwards
-- [ ] Mute sound effects, then cast: nothing changes
-- [ ] `/reload`, and separately a logout, mid-cast: all values are back
-- [ ] Get attacked mid-cast: all values are back after combat
-- [ ] `/tb unbind` mid-cast: the `SoftTarget` values are back at once
-- [ ] `/tb splash` and the settings toggle both work, and take effect mid-cast
-- [ ] One-key cast and reel works as before
+- [x] Recast within 10 seconds: music doesn't cut in between casts
+- [x] Stop: volumes return after about 10 seconds
+- [x] Move the music slider mid-cast: your new value is kept afterwards
+- [x] Mute sound effects, then cast: nothing changes
+- [x] `/reload`, and separately a logout, mid-cast: all values are back
+- [x] Get attacked mid-cast: all values are back after combat
+- [x] `/tb unbind` mid-cast: the `SoftTarget` values are back at once
+- [x] `/tb splash` and the settings toggle both work, and take effect mid-cast
+- [x] One-key cast and reel works as before
 
 ---
 
@@ -489,14 +491,14 @@ eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target chang
 - [x] `grep -rn "BobberTest" TackleBox` finds nothing
 
 #### Manual
-- [ ] No cast key: cast, and the ring appears within about 1 second of the bobber landing
-- [ ] The dip is visible inside the ring, and right-clicking through it reels in
-- [ ] The ring disappears on a catch, a miss, and when you move
-- [ ] Recast at once: the ring doesn't show on the old, vanishing bobber
-- [ ] Fish beside a friend: the ring stays on yours
-- [ ] `/tb bobber` off, no cast key: no ring, and the `SoftTarget` values don't change during a cast
-- [ ] With a cast key: cast and reel still works at short and long range
-- [ ] After a cast, all values match those from before
+- [x] No cast key: cast, and the ring appears within about 1 second of the bobber landing
+- [x] The dip is visible inside the ring, and right-clicking through it reels in
+- [x] The ring disappears on a catch, a miss, and when you move
+- [x] Recast at once: the ring doesn't show on the old, vanishing bobber
+- [x] Fish beside a friend: the ring stays on yours
+- [x] `/tb bobber` off, no cast key: no ring, and the `SoftTarget` values don't change during a cast
+- [x] With a cast key: cast and reel still works at short and long range
+- [x] After a cast, all values match those from before
 
 #### Added after review (Adam, 2026-12-29)
 The ring and splash toggles moved from Alerts into their own "Bobber" section in `Options.lua`, placed after Panel.
@@ -539,10 +541,10 @@ eq(TB.CastLabel(9, false, true, true), "Line in the water", "label: combat")
 - [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly found nothing new)
 
 #### Manual
-- [ ] Turn away after casting: the bar says "Face your bobber"; turn back: it says "Line in the water" and the ring returns
-- [ ] The hint doesn't flash up while the bobber is still landing
-- [ ] `/tb bobber` off: the hint never shows
-- [ ] The label doesn't overlap the seconds, with the panel shown and hidden
+- [x] Turn away after casting: the bar says "Face your bobber"; turn back: it says "Line in the water" and the ring returns
+- [x] The hint doesn't flash up while the bobber is still landing
+- [x] `/tb bobber` off: the hint never shows
+- [x] The label doesn't overlap the seconds, with the panel shown and hidden
 
 ---
 
@@ -592,9 +594,9 @@ The splash is your bite signal. While you fish, TackleBox turns sound effects up
 
 ### Verification
 #### Automated
-- [ ] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] Lint shows no new warnings over the baseline
-- [ ] `grep "## Version" TackleBox/TackleBox.toc` shows `1.6.0`, and `CHANGELOG.md` has a dated 1.6.0 entry
+- [x] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
+- [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly found nothing new)
+- [x] `grep "## Version" TackleBox/TackleBox.toc` shows `1.6.0`, and `CHANGELOG.md` has a dated 1.6.0 entry
 
 #### Manual
 - [ ] Update from 1.5.0 with existing settings: profiles, cast key, pools and catches are kept, and both new options are on
