@@ -103,9 +103,9 @@ In `TB.Probe`, replace the `Try("cvar", ...)` line (`:357`). This part stays aft
 
 ### Verification
 #### Automated
-- [ ] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] Lint shows no new warnings over the baseline
-- [ ] `git status --short TackleBox` lists `Media/ring.tga` (not ignored)
+- [x] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
+- [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly on 2026-12-29 found nothing new against `main`)
+- [x] `git status --short TackleBox` lists `Media/ring.tga` (not ignored)
 
 #### Manual
 Restart the client, `/console scriptErrors 1`, then `/tb bobber test`. Record each answer in `probe-results.md` in this folder, with the build number and the `/tb probe` output. The trace holds 20 entries, so probe after each cast.

@@ -354,7 +354,10 @@ function TB.Probe()
       .. " name " .. S(UnitName("softinteract")) .. " guid " .. S(UnitGUID("softinteract")))
   end)
   Try("tooltip", function() P("tooltip", tostring(GameTooltip:IsShown()) .. " " .. S(GameTooltipTextLeft1:GetText())) end)
-  Try("cvar", function() P("SoftTargetInteract", tostring(C_CVar.GetCVar("SoftTargetInteract"))) end)
+  for _, k in ipairs({ "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetNameplateInteract",
+    "Sound_EnableAllSound", "Sound_EnableSFX", "Sound_SFXVolume", "Sound_MusicVolume", "Sound_AmbienceVolume" }) do
+    Try(k, function() P(k, tostring(C_CVar.GetCVar(k))) end)
+  end
   Try("map", function()
     local m = C_Map.GetBestMapForUnit("player")
     local pos = m and C_Map.GetPlayerMapPosition(m, "player")
@@ -482,6 +485,7 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "flash" then TB.db.flash = not TB.db.flash; TB.Print("flash " .. (TB.db.flash and "on" or "off"))
   elseif cmd == "lure" then TB.db.lureAlert = not TB.db.lureAlert; TB.Print("lure alert " .. (TB.db.lureAlert and "on" or "off"))
   elseif cmd == "camp" then TB.CampProbe()
+  elseif cmd == "bobber" and (msg or ""):lower():match("^%s*bobber%s+test") then TB.BobberTest()
   elseif cmd == "detect" then TB.db.detect = not TB.db.detect; TB.Print("pool alerts " .. (TB.db.detect and "on" or "off"))
   elseif cmd == "pins" then
     local which = (msg or ""):lower():match("^%s*%S+%s+(%S+)")

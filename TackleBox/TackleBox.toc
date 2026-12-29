@@ -22,3 +22,4 @@ Panel.lua
 Map.lua
 CastBar.lua
 Options.lua
+BobberTest.lua
