@@ -346,7 +346,8 @@ Leave the bobber test off. Set music to about 50% and effects to about 40%, and 
 **File**: `TackleBox/Data.lua` (modify)
 - `cvars.target` becomes:
 ```lua
-    target = { SoftTargetInteract = "3", SoftTargetInteractRange = "60", SoftTargetInteractArc = "2", SoftTargetNameplateInteract = "1" },
+    target = { SoftTargetInteract = "3", SoftTargetInteractRange = "60", SoftTargetInteractArc = "2", SoftTargetNameplateInteract = "1",
+      SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" }, -- probe run 2: no bobber plate without the icon pair
 ```
 - After `cvars`, using Phase 1's recorded ID, size and offset where they differ:
 ```lua
@@ -493,7 +494,7 @@ eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target chang
 - [ ] The ring disappears on a catch, a miss, and when you move
 - [ ] Recast at once: the ring doesn't show on the old, vanishing bobber
 - [ ] Fish beside a friend: the ring stays on yours
-- [ ] `/tb bobber` off, no cast key: no ring, and the four `SoftTarget` values don't change during a cast
+- [ ] `/tb bobber` off, no cast key: no ring, and the `SoftTarget` values don't change during a cast
 - [ ] With a cast key: cast and reel still works at short and long range
 - [ ] After a cast, all values match those from before
 
@@ -578,7 +579,7 @@ The splash is your bite signal. While you fish, TackleBox turns sound effects up
 
 `/tb bobber` and `/tb splash`, or the settings window, turn these off.
 ```
-- One-key cast: replace the "During the cast TackleBox sets ..." sentence with: "During the cast TackleBox changes `SoftTargetInteract`, `SoftTargetInteractRange`, `SoftTargetInteractArc` and `SoftTargetNameplateInteract`, then puts your values back when the cast ends, after combat, at logout or at the next login. The bobber ring needs the same settings, so this happens without a cast key too."
+- One-key cast: replace the "During the cast TackleBox sets ..." sentence with: "During the cast TackleBox changes `SoftTargetInteract`, `SoftTargetInteractRange`, `SoftTargetInteractArc`, `SoftTargetNameplateInteract`, `SoftTargetIconGameObject` and `SoftTargetIconInteract`, then puts your values back when the cast ends, after combat, at logout or at the next login. The bobber ring needs the same settings, so this happens without a cast key too."
 - Slash command table, after `/tb luremode`:
 ```markdown
 | `/tb bobber` | Turn the bobber ring on or off |

@@ -3,6 +3,7 @@ local _, TB = ...
 local CV = { SoftTargetInteract = "3", SoftTargetInteractRange = "60", SoftTargetInteractArc = "2", SoftTargetNameplateInteract = "1",
   SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" } -- run 1 had no plate without the icon pair
 local on, ring, last = false, nil, nil
+local offset = -57 -- measured from the run 2 screenshot; /tb bobber test <number> changes it live
 
 local function Apply()
   if not on or InCombatLockdown() then return end
@@ -34,10 +35,11 @@ local function Look()
   local line = S(guid) .. " " .. S(UnitName("softinteract")) .. " plate " .. how .. " of " .. seen
   if line ~= last then last = line; TB.Trace("BOBBER", line); TB.Print(line) end
   ring:ClearAllPoints()
-  if plate then ring:SetPoint("CENTER", plate, "CENTER"); ring:Show() else ring:Hide() end
+  if plate then ring:SetPoint("CENTER", plate, "CENTER", 0, offset); ring:Show() else ring:Hide() end
 end
 
-function TB.BobberTest()
+function TB.BobberTest(n)
+  if n then offset = n; TB.Print("ring offset " .. n); if on then return end end
   on = not on; last = nil
   if not ring then
     ring = CreateFrame("Frame", nil, UIParent); ring:SetSize(64, 64); ring:SetFrameStrata("HIGH"); ring:EnableMouse(false)

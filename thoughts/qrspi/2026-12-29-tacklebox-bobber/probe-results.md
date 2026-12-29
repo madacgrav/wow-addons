@@ -1,6 +1,6 @@
 # Bobber probe results
 
-**Status: undecided.** Run 1 found the bobber but no nameplate. The probe was too narrow, so run 2 is needed before the go / no-go.
+**Status: ring is a go** (run 2). Its position, the splash slider and the event check are still open; the slider answer gates Phase 2.
 
 ## Run 1: 2026-12-29, build 1.60.1 71619, Feralas / The Forgotten Coast
 
@@ -14,6 +14,14 @@ Cast key bound (backtick), fishing 300, spell 18248 (Artisan, first time seen in
 
 Not answered: ring pulse, clicks, fit, events at the splash, whether the effects slider controls the splash.
 
-## Run 2 (to do)
+## Run 2: 2026-12-29, same build, same character
 
-The probe now also sets `SoftTargetIconGameObject` 1 and `SoftTargetIconInteract` 1, searches all visible plates by GUID, reports every GameObject plate added, and prints the nameplate settings.
+- **Plate found:** `plate added nameplate1 GameObject-0-15800-1-15396858-35591-628A670F03`, then `plate direct of 1`. `GetNamePlateForUnit("softinteract")` works; the scan by GUID was not needed.
+- **What changed from run 1:** `SoftTargetIconGameObject` 1 and `SoftTargetIconInteract` 1 were added. Which of the two is needed was not separated. Phase 3 sets both.
+- **Nameplate settings:** `nameplateShowAll` 1, `nameplateShowEnemies` 1, `nameplateShowFriendlyNPCs` 0, `nameplateShowFriends` nil (not on this client), `SoftTargetNameplateSize` 19.
+- **Ring drawn** on the plate, bright and hollow. The game's gear icon shows just above it.
+- **Fit:** the plate sits above the bobber. In the screenshot the ring's centre is about 57 UI units too high (estimated from the ring's known size). The gap probably changes with distance and zoom.
+
+## Run 3 (to do)
+
+Ring starts at offset -57; `/tb bobber test <number>` changes it live. Still open: offset near and far, pulse, clicks, no plate with enemy nameplates off, events at the splash, effects slider.

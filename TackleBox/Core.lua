@@ -485,7 +485,7 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "flash" then TB.db.flash = not TB.db.flash; TB.Print("flash " .. (TB.db.flash and "on" or "off"))
   elseif cmd == "lure" then TB.db.lureAlert = not TB.db.lureAlert; TB.Print("lure alert " .. (TB.db.lureAlert and "on" or "off"))
   elseif cmd == "camp" then TB.CampProbe()
-  elseif cmd == "bobber" and (msg or ""):lower():match("^%s*bobber%s+test") then TB.BobberTest()
+  elseif cmd == "bobber" and (msg or ""):lower():match("^%s*bobber%s+test") then TB.BobberTest(tonumber(msg:match("(%-?%d+)%s*$")))
   elseif cmd == "detect" then TB.db.detect = not TB.db.detect; TB.Print("pool alerts " .. (TB.db.detect and "on" or "off"))
   elseif cmd == "pins" then
     local which = (msg or ""):lower():match("^%s*%S+%s+(%S+)")
