@@ -498,6 +498,9 @@ eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target chang
 - [ ] With a cast key: cast and reel still works at short and long range
 - [ ] After a cast, all values match those from before
 
+#### Added after review (Adam, 2026-12-29)
+The ring and splash toggles moved from Alerts into their own "Bobber" section in `Options.lua`, placed after Panel.
+
 ---
 
 ## Phase 4: "Face your bobber" hint
