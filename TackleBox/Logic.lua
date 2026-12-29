@@ -390,3 +390,24 @@ function TB.ReleasePlan(backup, want, current)
   end
   return next(b) and b or nil, restore
 end
+
+-- bobber GUID: GameObject-0-server-instance-zone-ENTRY-spawn. The name is an enUS fallback if a build changes the entry ID
+function TB.IsBobber(guid, name, id)
+  if type(guid) ~= "string" then return false end
+  local entry = guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+  if not entry then return false end
+  return tonumber(entry) == id or (type(name) == "string" and name:lower():find("bobber", 1, true) ~= nil)
+end
+
+-- everyone's bobber is the same object, so ownership is a guess: not my last one, not one already targeted before the
+-- cast, then the first new one. preAge = seconds since the soft target changed; a fresh one may already be mine
+function TB.NewBobberState(last, pre, preAge)
+  if preAge and preAge <= 0.5 then pre = nil end
+  return { last = last, pre = pre }
+end
+function TB.ClaimBobber(state, guid)
+  if state.mine then return state.mine == guid end
+  if guid == state.last or guid == state.pre then return false end
+  state.mine = guid
+  return true
+end

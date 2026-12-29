@@ -26,6 +26,7 @@ function TB.OptionsTable()
         lureAlert = Toggle(2, "lureAlert", "Lure expired"),
         flash = Toggle(3, "flash", "Screen flash", "Flash the screen edge with pool and lure alerts"),
         splashBoost = Toggle(4, "splashBoost", "Louder splash", "While you fish: sound effects up, music and ambience off. Your volumes come back 10 seconds after the last cast", TB.ApplyLeases),
+        bobberMarker = Toggle(5, "bobberMarker", "Mark my bobber", "A pulsing gold ring on your bobber while the line is out", TB.ApplyLeases),
       }),
       pins = Section(3, "Learned pools", {
         map = Pin(1, "map", "World map"),

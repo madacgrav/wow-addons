@@ -115,7 +115,7 @@ Restart the client, `/console scriptErrors 1`, then `/tb bobber test`. Record ea
 - [x] **Ring:** does it pulse with no Lua errors? Does right-clicking through it still reel in?
 - [x] **Fit:** is the 64-pixel ring the right size, and how far above or below the bobber does it sit, near and far?
 - [ ] **Bite:** run `/eventtrace` through at least three bites. Does any event fire at the splash?
-- [ ] **Splash:** does moving only the sound effects slider change the splash volume?
+- [x] **Splash:** does moving only the sound effects slider change the splash volume? (answered by Phase 2 in game)
 - [x] `/tb bobber test` again, then `/tb probe`: the four `SoftTarget` values are back to normal (seen in the event log instead: all five changed values restored at channel stop)
 
 #### Decide (write it at the top of `probe-results.md`)
@@ -325,7 +325,7 @@ eq((TB.ReleasePlan({ sfx = "0.4" }, want, { sfx = "1" })), nil, "release: empty 
 
 #### Manual
 Leave the bobber test off. Set music to about 50% and effects to about 40%, and note `/tb probe`'s setting values first.
-- [ ] Cast: the splash is loud, music and ambience go quiet
+- [x] Cast: the splash is loud, music and ambience go quiet (Adam, 2026-12-29: "it works"; the items below were not reported one by one)
 - [ ] Recast within 10 seconds: music doesn't cut in between casts
 - [ ] Stop: volumes return after about 10 seconds
 - [ ] Move the music slider mid-cast: your new value is kept afterwards
@@ -484,9 +484,9 @@ eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target chang
 
 ### Verification
 #### Automated
-- [ ] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] Lint shows no new warnings over the baseline
-- [ ] `grep -rn "BobberTest" TackleBox` finds nothing
+- [x] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
+- [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly found nothing new)
+- [x] `grep -rn "BobberTest" TackleBox` finds nothing
 
 #### Manual
 - [ ] No cast key: cast, and the ring appears within about 1 second of the bobber landing

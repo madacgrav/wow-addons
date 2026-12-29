@@ -18,7 +18,7 @@ end)
 -- global.pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
 local DEFAULTS = {
   profile = { locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
-    pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing", splashBoost = true },
+    pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing", splashBoost = true, bobberMarker = true },
   global = { pools = {} },
 }
 local CHAR_DEFAULTS = { catches = {} }
@@ -278,12 +278,14 @@ TB.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   local _, _, _, st, et = UnitChannelInfo("player")
   if not st or TB.Secret(st) or TB.Secret(et) then st = GetTime() * 1000; et = st + TB.DATA.castSeconds * 1000 end
   TB.StartCastBar(st, et)
+  TB.BobberStart() -- before FishingStart: reads the soft target before the settings change
   TB.FishingStart()
   TB.ReelMode(true)
 end)
 TB.On("UNIT_SPELLCAST_CHANNEL_STOP", function(unit)
   if unit ~= "player" or not (TB.lastChannel and IsFishing(TB.lastChannel.spellID)) then return end
   TB.StopCastBar()
+  TB.BobberStop()
   TB.FishingStop()
   TB.ReelMode(false)
   local stopT = GetTime()
@@ -489,6 +491,8 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "lure" then TB.db.lureAlert = not TB.db.lureAlert; TB.Print("lure alert " .. (TB.db.lureAlert and "on" or "off"))
   elseif cmd == "splash" then
     TB.db.splashBoost = not TB.db.splashBoost; TB.ApplyLeases(); TB.Print("louder splash " .. (TB.db.splashBoost and "on" or "off"))
+  elseif cmd == "bobber" then
+    TB.db.bobberMarker = not TB.db.bobberMarker; TB.ApplyLeases(); TB.Print("bobber ring " .. (TB.db.bobberMarker and "on" or "off"))
   elseif cmd == "camp" then TB.CampProbe()
   elseif cmd == "detect" then TB.db.detect = not TB.db.detect; TB.Print("pool alerts " .. (TB.db.detect and "on" or "off"))
   elseif cmd == "pins" then

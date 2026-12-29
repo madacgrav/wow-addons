@@ -38,4 +38,5 @@ Not answered: ring pulse, clicks, fit, events at the splash, whether the effects
 
 - Plate with enemy nameplates off
 - Whether that `nameplateShowFriendlyNpcs` change repeats at a splash (check on two more bites)
-- Does the effects slider change the splash volume? Not answered. Phase 2 was built anyway; its first manual check answers it, and Phase 2 is reverted if it fails.
+
+The effects slider question is closed: Phase 2 works in game (Adam, 2026-12-29).

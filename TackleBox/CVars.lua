@@ -47,7 +47,7 @@ function TB.RestoreCVars() for group in pairs(TB.DATA.cvars) do ReleaseNow(group
 
 TB.fishing = false
 local wanted = {
-  target = function() return TB.db.castKey ~= nil and TB.HasBindAPI() end,
+  target = function() return TB.db.bobberMarker or (TB.db.castKey ~= nil and TB.HasBindAPI()) end,
   -- respect muting: with all sound or sound effects off there is no splash to boost
   sound = function()
     return TB.db.splashBoost and C_CVar.GetCVar("Sound_EnableAllSound") ~= "0" and C_CVar.GetCVar("Sound_EnableSFX") ~= "0"

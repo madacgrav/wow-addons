@@ -220,4 +220,16 @@ eq(back.sfx, "0.4", "release: restores ours"); eq(back.music, nil, "release: pla
 eq(r.range, "10", "release: other group stays"); eq(r.sfx, nil, "release: group leaves the backup")
 eq((TB.ReleasePlan({ sfx = "0.4" }, want, { sfx = "1" })), nil, "release: empty backup is nil")
 
+-- Bobber
+local G, H = "GameObject-0-4615-1-6-35591-00001A2B3C", "GameObject-0-4615-1-6-35591-00004D5E6F"
+eq(TB.IsBobber(G, nil, 35591), true, "bobber: entry ID"); eq(TB.IsBobber(nil, nil, 35591), false, "bobber: no GUID")
+eq(TB.IsBobber("GameObject-0-4615-1-6-1731-00001A2B3C", "Copper Vein", 35591), false, "bobber: other object")
+eq(TB.IsBobber("GameObject-0-4615-1-6-99999-00001A2B3C", "Fishing Bobber", 35591), true, "bobber: name fallback")
+eq(TB.IsBobber("Creature-0-4615-1-6-35591-B15831B582", "Bobber", 35591), false, "bobber: creature")
+local s = TB.NewBobberState(G, nil, nil)
+eq(TB.ClaimBobber(s, G), false, "claim: last cast's bobber"); eq(TB.ClaimBobber(s, H), true, "claim: first new one")
+eq(TB.ClaimBobber(s, H), true, "claim: keeps it"); eq(TB.ClaimBobber(s, "GameObject-0-1-1-1-35591-0F"), false, "claim: someone else's")
+eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 3), H), false, "claim: targeted before the cast")
+eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target changed as the cast began")
+
 print("all tests passed")

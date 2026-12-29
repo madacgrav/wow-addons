@@ -22,4 +22,5 @@ Actions.lua
 Panel.lua
 Map.lua
 CastBar.lua
+Bobber.lua
 Options.lua
