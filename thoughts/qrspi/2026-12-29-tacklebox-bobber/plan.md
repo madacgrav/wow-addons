@@ -351,7 +351,7 @@ Leave the bobber test off. Set music to about 50% and effects to about 40%, and 
 ```
 - After `cvars`, using Phase 1's recorded ID, size and offset where they differ:
 ```lua
-  bobberID = 35591, ringSize = 64, ringOffset = 0, -- thoughts/qrspi/2026-12-29-tacklebox-bobber/probe-results.md
+  bobberID = 35591, ringSize = 64, ringOffset = -57, -- thoughts/qrspi/2026-12-29-tacklebox-bobber/probe-results.md
 ```
 
 #### 2. Pure rules

@@ -22,6 +22,15 @@ Not answered: ring pulse, clicks, fit, events at the splash, whether the effects
 - **Ring drawn** on the plate, bright and hollow. The game's gear icon shows just above it.
 - **Fit:** the plate sits above the bobber. In the screenshot the ring's centre is about 57 UI units too high (estimated from the ring's known size). The gap probably changes with distance and zoom.
 
-## Run 3 (to do)
+## Run 3: 2026-12-29, same build, same character
 
-Ring starts at offset -57; `/tb bobber test <number>` changes it live. Still open: offset near and far, pulse, clicks, no plate with enemy nameplates off, events at the splash, effects slider.
+- **Offset -57 fits:** in the screenshot the ring is centred on the bobber, which stays visible inside it. One distance and one camera zoom only.
+- **Plate delay:** the first look at the new bobber said `plate false of 0`, then `plate added nameplate1` and `plate direct of 1`. The plate arrives shortly after the soft target, so the 0.2 s check is needed.
+
+## Still open
+
+- Does -57 hold near, far and at other zoom levels?
+- Does the ring pulse, and do clicks reach the bobber through it?
+- Plate with enemy nameplates off
+- Events at the splash (`/eventtrace`)
+- **Does the effects slider change the splash volume? (gates Phase 2)**
