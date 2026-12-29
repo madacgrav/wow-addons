@@ -1,6 +1,7 @@
 local _, TB = ...
 -- TEMPORARY probe (deleted in Phase 3): /tb bobber test. Records what the client shows for the bobber; see /tb probe.
-local CV = { SoftTargetInteract = "3", SoftTargetInteractRange = "60", SoftTargetInteractArc = "2", SoftTargetNameplateInteract = "1" }
+local CV = { SoftTargetInteract = "3", SoftTargetInteractRange = "60", SoftTargetInteractArc = "2", SoftTargetNameplateInteract = "1",
+  SoftTargetIconGameObject = "1", SoftTargetIconInteract = "1" } -- run 1 had no plate without the icon pair
 local on, ring, last = false, nil, nil
 
 local function Apply()
@@ -11,12 +12,26 @@ local function Apply()
   for k, v in pairs(CV) do if b[k] ~= nil then C_CVar.SetCVar(k, v) end end
 end
 
+local function S(v) if TB.Secret(v) then return "SECRET" end return tostring(v) end
+-- direct lookup first, then every visible plate by GUID (Obvious Fishing's order). Returns plate, how, plates seen
+local function FindPlate(guid)
+  local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "softinteract")
+  if ok and plate then return plate, "direct", 1 end
+  local plates = C_NamePlate.GetNamePlates() or {}
+  if guid == nil or TB.Secret(guid) then return nil, "false", #plates end
+  for _, p in ipairs(plates) do
+    local unit = p.namePlateUnitToken or (p.UnitFrame and p.UnitFrame.unit)
+    local id = unit and UnitGUID(unit)
+    if id and not TB.Secret(id) and id == guid then return p, "scan", #plates end
+  end
+  return nil, "false", #plates
+end
+
 local function Look()
   if not on then return end
-  local function S(v) if TB.Secret(v) then return "SECRET" end return tostring(v) end
-  local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "softinteract")
-  if not ok then plate = nil end
-  local line = S(UnitGUID("softinteract")) .. " " .. S(UnitName("softinteract")) .. " plate " .. tostring(plate ~= nil)
+  local guid = UnitGUID("softinteract")
+  local plate, how, seen = FindPlate(guid)
+  local line = S(guid) .. " " .. S(UnitName("softinteract")) .. " plate " .. how .. " of " .. seen
   if line ~= last then last = line; TB.Trace("BOBBER", line); TB.Print(line) end
   ring:ClearAllPoints()
   if plate then ring:SetPoint("CENTER", plate, "CENTER"); ring:Show() else ring:Hide() end
@@ -33,10 +48,15 @@ function TB.BobberTest()
     C_Timer.NewTicker(0.2, Look)
   end
   if on then Apply() else ring:Hide(); TB.RestoreCVars() end
+  for _, k in ipairs({ "nameplateShowAll", "nameplateShowFriends", "nameplateShowEnemies", "nameplateShowFriendlyNPCs", "SoftTargetNameplateSize" }) do
+    if on then TB.Print(k .. " " .. tostring(C_CVar.GetCVar(k))) end
+  end
   TB.Print("bobber test " .. (on and "on: cast, then /tb probe" or "off"))
 end
 
 -- runs after Core's handlers: a bound cast key restores the CVars after every cast, so set them again
 TB.On("UNIT_SPELLCAST_CHANNEL_START", function(unit) if unit == "player" then Apply() end end)
-TB.On("NAME_PLATE_UNIT_ADDED", function(u) if on and UnitIsUnit(u, "softinteract") then TB.Trace("PLATE+", u) end end)
-TB.On("NAME_PLATE_UNIT_REMOVED", function(u) if on and last and last:find("plate true", 1, true) then TB.Trace("PLATE-", u) end end)
+TB.On("NAME_PLATE_UNIT_ADDED", function(u)
+  local id = on and UnitGUID(u)
+  if id and (TB.Secret(id) or id:find("^GameObject")) then TB.Trace("PLATE+", u .. " " .. S(id)); TB.Print("plate added " .. u .. " " .. S(id)) end
+end)
