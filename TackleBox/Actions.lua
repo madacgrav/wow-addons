@@ -44,7 +44,6 @@ end
 -- one-key cast: the key clicks TBCastKey; while the line is out the same key is INTERACTTARGET (reels in the bobber)
 local owner = CreateFrame("Frame")
 local caster -- made in the init below; secure, shown, 1x1, invisible
-local REEL_CVARS = { SoftTargetInteract = "3", SoftTargetInteractRange = "60" } -- ponytail: 60 = BetterFishing's value; Forever max unknown
 function TB.HasBindAPI() return SetOverrideBinding ~= nil and SetOverrideBindingClick ~= nil and ClearOverrideBindings ~= nil end
 
 function TB.BindCast()
@@ -53,29 +52,15 @@ function TB.BindCast()
   if TB.db.castKey then SetOverrideBindingClick(owner, true, TB.db.castKey, "TBCastKey") end
 end
 
-function TB.RestoreCVars()
-  local b = TB.global.cvarBackup
-  if not b then return end
-  for k, v in pairs(b) do C_CVar.SetCVar(k, v) end
-  TB.global.cvarBackup = nil
-end
-
 TB.reeling = false
+-- the key only; the soft-target settings are leased in CVars.lua
 function TB.ReelMode(on)
-  if not TB.db.castKey or not TB.HasBindAPI() or InCombatLockdown() then return end
-  if on then
-    if not TB.global.cvarBackup then
-      local b = {}
-      for k in pairs(REEL_CVARS) do b[k] = C_CVar.GetCVar(k) end -- nil (unknown CVar) is skipped below
-      TB.global.cvarBackup = b
-    end
-    for k, v in pairs(REEL_CVARS) do if TB.global.cvarBackup[k] ~= nil then C_CVar.SetCVar(k, v) end end
-    ClearOverrideBindings(owner)
-    SetOverrideBinding(owner, true, TB.db.castKey, "INTERACTTARGET")
-    TB.reeling = true
-  else
-    TB.RestoreCVars(); TB.BindCast(); TB.reeling = false
-  end
+  if not TB.HasBindAPI() or InCombatLockdown() then return end
+  if not on then TB.reeling = false; return TB.BindCast() end
+  if not TB.db.castKey then return end
+  ClearOverrideBindings(owner)
+  SetOverrideBinding(owner, true, TB.db.castKey, "INTERACTTARGET")
+  TB.reeling = true
 end
 
 table.insert(TB.inits, function()
@@ -87,7 +72,6 @@ table.insert(TB.inits, function()
   caster = CreateFrame("Button", "TBCastKey", UIParent, "SecureActionButtonTemplate")
   caster:SetSize(1, 1); caster:SetPoint("TOPLEFT"); caster:SetAlpha(0); caster:EnableMouse(false)
   caster:RegisterForClicks("AnyUp", "AnyDown")
-  TB.RestoreCVars() -- a backup left by a crash or disconnect mid-cast
   TB.BindCast()
 end)
 

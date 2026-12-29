@@ -17,9 +17,9 @@ Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 Data.lua
 Logic.lua
 Core.lua
+CVars.lua
 Actions.lua
 Panel.lua
 Map.lua
 CastBar.lua
 Options.lua
-BobberTest.lua

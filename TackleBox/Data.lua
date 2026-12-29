@@ -5,6 +5,11 @@ TB.DATA = {
   -- 7731 Journeyman and 18248 Artisan are the Classic rank IDs, not yet seen in a Forever trace
   fishingSpells = { [7620] = true, [7731] = true, [7732] = true, [18248] = true },
   castSeconds = 30,   -- probe run 2: channel is 30000 ms; fallback only, times were not secret
+  -- game settings changed while fishing (CVars.lua), by group
+  cvars = {
+    target = { SoftTargetInteract = "3", SoftTargetInteractRange = "60" }, -- 60 = BetterFishing's value; Forever max unknown
+    sound = { Sound_SFXVolume = "1", Sound_MusicVolume = "0", Sound_AmbienceVolume = "0" },
+  },
   -- Artisan quest fish; IDs from wago DB2 build 70450 (probe-results.md). need=1 until the quest text is read in game
   questFish = {
     { id = 16967, need = 1, zone = "Feralas" },            -- Feralas Ahi

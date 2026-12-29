@@ -1,9 +1,9 @@
 local _, TB = ...
 
 -- AceConfig get/set write the active profile (TB.db) directly; the /tb toggles write the same keys
-local function Toggle(order, key, name, desc)
+local function Toggle(order, key, name, desc, after)
   return { type = "toggle", order = order, name = name, desc = desc,
-    get = function() return TB.db[key] end, set = function(_, v) TB.db[key] = v; TB.Refresh() end }
+    get = function() return TB.db[key] end, set = function(_, v) TB.db[key] = v; if after then after() end; TB.Refresh() end }
 end
 local function Pin(order, key, name)
   return { type = "toggle", order = order, name = name,
@@ -25,6 +25,7 @@ function TB.OptionsTable()
         detect = Toggle(1, "detect", "Pool alerts", "Say when you hover or soft-target a fishing pool"),
         lureAlert = Toggle(2, "lureAlert", "Lure expired"),
         flash = Toggle(3, "flash", "Screen flash", "Flash the screen edge with pool and lure alerts"),
+        splashBoost = Toggle(4, "splashBoost", "Louder splash", "While you fish: sound effects up, music and ambience off. Your volumes come back 10 seconds after the last cast", TB.ApplyLeases),
       }),
       pins = Section(3, "Learned pools", {
         map = Pin(1, "map", "World map"),
@@ -44,7 +45,7 @@ function TB.OptionsTable()
           get = function() return TB.db.castKey or "" end,
           set = function(_, v)
             if InCombatLockdown() then return TB.Print("can't change the cast key in combat") end
-            TB.db.castKey = TB.NormalizeKey(v); TB.BindCast()
+            TB.db.castKey = TB.NormalizeKey(v); TB.BindCast(); TB.ApplyLeases()
           end },
       }),
     } },

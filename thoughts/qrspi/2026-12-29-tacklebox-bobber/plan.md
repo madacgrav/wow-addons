@@ -109,14 +109,14 @@ In `TB.Probe`, replace the `Try("cvar", ...)` line (`:357`). This part stays aft
 
 #### Manual
 Restart the client, `/console scriptErrors 1`, then `/tb bobber test`. Record each answer in `probe-results.md` in this folder, with the build number and the `/tb probe` output. The trace holds 20 entries, so probe after each cast.
-- [ ] **ID:** cast facing the water. What GUID, entry ID and name are printed? Is either `SECRET`?
-- [ ] **Event order:** does `SOFT` for the new bobber come before or after `CHANNEL_START`, and by how much?
+- [x] **ID:** cast facing the water. What GUID, entry ID and name are printed? Is either `SECRET`?
+- [x] **Event order:** does `SOFT` for the new bobber come before or after `CHANNEL_START`, and by how much?
 - [ ] **Plate:** is it `plate true` near, far, off to the side, facing away, and with nameplates off?
-- [ ] **Ring:** does it pulse with no Lua errors? Does right-clicking through it still reel in?
-- [ ] **Fit:** is the 64-pixel ring the right size, and how far above or below the bobber does it sit, near and far?
+- [x] **Ring:** does it pulse with no Lua errors? Does right-clicking through it still reel in?
+- [x] **Fit:** is the 64-pixel ring the right size, and how far above or below the bobber does it sit, near and far?
 - [ ] **Bite:** run `/eventtrace` through at least three bites. Does any event fire at the splash?
 - [ ] **Splash:** does moving only the sound effects slider change the splash volume?
-- [ ] `/tb bobber test` again, then `/tb probe`: the four `SoftTarget` values are back to normal
+- [x] `/tb bobber test` again, then `/tb probe`: the four `SoftTarget` values are back to normal (seen in the event log instead: all five changed values restored at channel stop)
 
 #### Decide (write it at the top of `probe-results.md`)
 
@@ -318,10 +318,10 @@ eq((TB.ReleasePlan({ sfx = "0.4" }, want, { sfx = "1" })), nil, "release: empty 
 
 ### Verification
 #### Automated
-- [ ] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] Lint shows no new warnings over the baseline
-- [ ] `grep -rn "REEL_CVARS" TackleBox --include=*.lua` finds nothing
-- [ ] `grep -rln "SetCVar" TackleBox --include=*.lua --exclude-dir=Libs` lists only `CVars.lua` and `BobberTest.lua`
+- [x] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
+- [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly found nothing new)
+- [x] `grep -rn "REEL_CVARS" TackleBox --include=*.lua` finds nothing
+- [x] `grep -rln "SetCVar" TackleBox --include=*.lua --exclude-dir=Libs` lists only `CVars.lua`
 
 #### Manual
 Leave the bobber test off. Set music to about 50% and effects to about 40%, and note `/tb probe`'s setting values first.
@@ -442,8 +442,8 @@ TB.On("NAME_PLATE_UNIT_ADDED", Update)
 TB.On("NAME_PLATE_UNIT_REMOVED", Update)
 ```
 
-**File**: `TackleBox/TackleBox.toc` (modify): add `Bobber.lua` after `CastBar.lua`; remove `BobberTest.lua`.
-**File**: `TackleBox/BobberTest.lua` (delete)
+**File**: `TackleBox/TackleBox.toc` (modify): add `Bobber.lua` after `CastBar.lua`.
+`BobberTest.lua` was already deleted in Phase 2: its backup keys are not in any lease group, so the new `TB.RestoreCVars` would not have put them back.
 
 #### 4. Wiring
 **File**: `TackleBox/CVars.lua` (modify): in `wanted`:
@@ -455,7 +455,7 @@ TB.On("NAME_PLATE_UNIT_REMOVED", Update)
 - `DEFAULTS.profile`: add `bobberMarker = true`.
 - `CHANNEL_START` handler: `TB.BobberStart()` directly before `TB.FishingStart()`. The order matters: it reads the soft target before the settings change.
 - `CHANNEL_STOP` handler: `TB.BobberStop()` directly before `TB.FishingStop()`.
-- Replace the Phase 1 slash line with:
+- Slash, after `splash` (the Phase 1 line is already gone):
 ```lua
   elseif cmd == "bobber" then
     TB.db.bobberMarker = not TB.db.bobberMarker; TB.ApplyLeases(); TB.Print("bobber ring " .. (TB.db.bobberMarker and "on" or "off"))

@@ -27,10 +27,15 @@ Not answered: ring pulse, clicks, fit, events at the splash, whether the effects
 - **Offset -57 fits:** in the screenshot the ring is centred on the bobber, which stays visible inside it. One distance and one camera zoom only.
 - **Plate delay:** the first look at the new bobber said `plate false of 0`, then `plate added nameplate1` and `plate direct of 1`. The plate arrives shortly after the soft target, so the 0.2 s check is needed.
 
+## Run 4: 2026-12-29, `/eventtrace` through one catch, plus Adam's answers
+
+- **Offset -57** holds at different distances (Adam). **Pulse and clicks** work (Adam).
+- **No bite event seen.** In the 2.8 s before the reel key was pressed (57.224 to 1:00.060) the log shows only friend-list updates and `CVAR_UPDATE nameplateShowFriendlyNpcs 1` at 58.843. TackleBox doesn't set that one; most likely a key press or another addon. One bite, and the splash moment was not marked.
+- **Reel sequence:** `PLAYER_SOFT_TARGET_INTERACTION` 1:00.060, `CHANNEL_STOP` .126, soft target cleared .213, `LOOT_READY` .246, `NAME_PLATE_UNIT_REMOVED` .396, second `LOOT_READY` .496.
+- **Restore works:** `Interact` 1, `Range` 10, `Arc` 0, `NameplateInteract` 0, `IconGameObject` 0 all restored at channel stop. `IconInteract` had no update, so it was already 1: **`SoftTargetIconGameObject` is the setting that gives the bobber a plate.**
+
 ## Still open
 
-- Does -57 hold near, far and at other zoom levels?
-- Does the ring pulse, and do clicks reach the bobber through it?
 - Plate with enemy nameplates off
-- Events at the splash (`/eventtrace`)
-- **Does the effects slider change the splash volume? (gates Phase 2)**
+- Whether that `nameplateShowFriendlyNpcs` change repeats at a splash (check on two more bites)
+- Does the effects slider change the splash volume? Not answered. Phase 2 was built anyway; its first manual check answers it, and Phase 2 is reverted if it fails.

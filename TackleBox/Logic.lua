@@ -360,3 +360,33 @@ function TB.CampPick(st)
   return "place", locked.item, false, "Requires Fishing " .. locked.skill
 end
 
+-- temporary CVars (CVars.lua). backup/current/want are { [cvar] = value }; numbers compare as numbers ("1.0" == "1")
+function TB.SameCVar(a, b)
+  local na, nb = tonumber(a), tonumber(b)
+  if na and nb then return math.abs(na - nb) < 0.001 end
+  return a == b
+end
+
+-- back up once; a value the player changed while we held the lease becomes the new backup. Unknown CVars are skipped.
+function TB.LeasePlan(backup, want, current)
+  local b, set = {}, {}
+  for k, v in pairs(backup or {}) do b[k] = v end
+  for k, v in pairs(want) do
+    if current[k] ~= nil then
+      local ours = TB.SameCVar(current[k], v)
+      if b[k] == nil or not ours then b[k] = current[k] end
+      if not ours then set[k] = v end
+    end
+  end
+  return b, set
+end
+
+-- restore only what still holds our value; the group's keys leave the backup. nil backup = nothing left to restore
+function TB.ReleasePlan(backup, want, current)
+  local b, restore = {}, {}
+  for k, v in pairs(backup or {}) do
+    if want[k] == nil then b[k] = v
+    elseif TB.SameCVar(current[k], want[k]) and not TB.SameCVar(v, want[k]) then restore[k] = v end
+  end
+  return next(b) and b or nil, restore
+end
