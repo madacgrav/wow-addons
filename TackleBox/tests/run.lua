@@ -232,4 +232,9 @@ eq(TB.ClaimBobber(s, H), true, "claim: keeps it"); eq(TB.ClaimBobber(s, "GameObj
 eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 3), H), false, "claim: targeted before the cast")
 eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target changed as the cast began")
 
+-- Cast bar label
+eq(TB.CastLabel(1.9, false, true, false), "Line in the water", "label: still landing"); eq(TB.CastLabel(2, false, true, false), "Face your bobber", "label: hint")
+eq(TB.CastLabel(9, true, true, false), "Line in the water", "label: marked"); eq(TB.CastLabel(9, false, false, false), "Line in the water", "label: marker off")
+eq(TB.CastLabel(9, false, true, true), "Line in the water", "label: combat")
+
 print("all tests passed")

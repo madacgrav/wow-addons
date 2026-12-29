@@ -411,3 +411,9 @@ function TB.ClaimBobber(state, guid)
   state.mine = guid
   return true
 end
+
+-- cast bar label; elapsed = seconds since the cast
+function TB.CastLabel(elapsed, marked, enabled, inCombat)
+  if enabled and not marked and not inCombat and elapsed >= 2 then return "Face your bobber" end
+  return "Line in the water"
+end

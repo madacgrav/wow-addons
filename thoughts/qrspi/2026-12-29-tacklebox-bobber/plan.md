@@ -535,8 +535,8 @@ eq(TB.CastLabel(9, false, true, true), "Line in the water", "label: combat")
 
 ### Verification
 #### Automated
-- [ ] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
-- [ ] Lint shows no new warnings over the baseline
+- [x] `lua5.1 TackleBox/tests/run.lua` prints `all tests passed`
+- [ ] Lint shows no new warnings over the baseline (`lint.sh` still to run on Windows; luacheck core run directly found nothing new)
 
 #### Manual
 - [ ] Turn away after casting: the bar says "Face your bobber"; turn back: it says "Line in the water" and the ring returns
