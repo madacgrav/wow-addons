@@ -2,6 +2,21 @@
 
 All notable changes to this addon. Versions match `## Version` in `TackleBox.toc`; each version is published as a `tb-vX.Y.Z` GitHub release.
 
+## [1.6.0] — 2026-12-29
+
+### Added
+- **Bobber ring.** A pulsing gold ring marks your own bobber while your line is out, with or without a cast key. `/tb bobber` turns it off.
+- **Louder splash.** While you fish, sound effects go to full and music and ambience go quiet. Your volumes come back 10 seconds after your last cast. `/tb splash` turns it off. If sound effects are muted, nothing changes.
+- Both switches are in the settings window, under Bobber.
+- **"Face your bobber".** The cast bar tells you when your bobber can't be marked because you're looking away from it or it's too far.
+
+### Changed
+- The one-key reel looks for the bobber over a wider angle.
+- A setting you change yourself while fishing is now kept.
+
+### Fixed
+- `/tb unbind` while the line is out no longer leaves interact settings changed until logout.
+
 ## [1.5.0] — 2026-11-30
 
 ### Added

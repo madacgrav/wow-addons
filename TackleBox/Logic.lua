@@ -360,3 +360,60 @@ function TB.CampPick(st)
   return "place", locked.item, false, "Requires Fishing " .. locked.skill
 end
 
+-- temporary CVars (CVars.lua). backup/current/want are { [cvar] = value }; numbers compare as numbers ("1.0" == "1")
+function TB.SameCVar(a, b)
+  local na, nb = tonumber(a), tonumber(b)
+  if na and nb then return math.abs(na - nb) < 0.001 end
+  return a == b
+end
+
+-- back up once; a value the player changed while we held the lease becomes the new backup. Unknown CVars are skipped.
+function TB.LeasePlan(backup, want, current)
+  local b, set = {}, {}
+  for k, v in pairs(backup or {}) do b[k] = v end
+  for k, v in pairs(want) do
+    if current[k] ~= nil then
+      local ours = TB.SameCVar(current[k], v)
+      if b[k] == nil or not ours then b[k] = current[k] end
+      if not ours then set[k] = v end
+    end
+  end
+  return b, set
+end
+
+-- restore only what still holds our value; the group's keys leave the backup. nil backup = nothing left to restore
+function TB.ReleasePlan(backup, want, current)
+  local b, restore = {}, {}
+  for k, v in pairs(backup or {}) do
+    if want[k] == nil then b[k] = v
+    elseif TB.SameCVar(current[k], want[k]) and not TB.SameCVar(v, want[k]) then restore[k] = v end
+  end
+  return next(b) and b or nil, restore
+end
+
+-- bobber GUID: GameObject-0-server-instance-zone-ENTRY-spawn. The name is an enUS fallback if a build changes the entry ID
+function TB.IsBobber(guid, name, id)
+  if type(guid) ~= "string" then return false end
+  local entry = guid:match("^GameObject%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+  if not entry then return false end
+  return tonumber(entry) == id or (type(name) == "string" and name:lower():find("bobber", 1, true) ~= nil)
+end
+
+-- everyone's bobber is the same object, so ownership is a guess: not my last one, not one already targeted before the
+-- cast, then the first new one. preAge = seconds since the soft target changed; a fresh one may already be mine
+function TB.NewBobberState(last, pre, preAge)
+  if preAge and preAge <= 0.5 then pre = nil end
+  return { last = last, pre = pre }
+end
+function TB.ClaimBobber(state, guid)
+  if state.mine then return state.mine == guid end
+  if guid == state.last or guid == state.pre then return false end
+  state.mine = guid
+  return true
+end
+
+-- cast bar label; elapsed = seconds since the cast
+function TB.CastLabel(elapsed, marked, enabled, inCombat)
+  if enabled and not marked and not inCombat and elapsed >= 2 then return "Face your bobber" end
+  return "Line in the water"
+end

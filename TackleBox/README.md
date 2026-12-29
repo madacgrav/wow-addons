@@ -65,6 +65,14 @@ Placing needs two clicks because the game asks where to put the item. "You canno
 
 While you fish, a line-style bar under the panel counts down the 30-second cast. When a cast ends without a catch (a fish got away, the cast ran out, or you moved), the header's "got away" count goes up. The game does not tell addons when a fish bites, so the count only ever reacts to a cast that already ended.
 
+## Bobber ring and louder splash
+
+While your line is out, a pulsing gold ring marks your own bobber. The game only lets addons mark a bobber that is in front of you and in range; when it can't be marked, the cast bar says "Face your bobber". Everyone's bobber looks the same to addons, so TackleBox marks the first new one after your cast. On a crowded dock that can occasionally be someone else's.
+
+The splash is your bite signal. While you fish, TackleBox turns sound effects up and music and ambience off, then restores your volumes 10 seconds after your last cast. Master volume is never changed, and muted sound stays muted.
+
+`/tb bobber` and `/tb splash`, or the Bobber section of the settings window, turn these off.
+
 ## Lure expired alert
 
 When the lure on your equipped fishing pole wears off, TackleBox shows "Lure expired: reapply" in the centre of the screen and in chat, flashes the screen edge amber and plays the raid-warning sound. Swapping the pole off does not trigger it. `/tb lure` turns the alert off or on; `/tb flash` turns off just the flash. It can take up to 5 seconds to notice.
@@ -73,7 +81,7 @@ The minimap button toggles the panel (left-click) and opens settings (right-clic
 
 ## Settings and profiles
 
-`/tb config` (or right-click the minimap button) opens the settings window: panel, alerts, map pins, lure button mode, the one-key cast key and profiles. Changes apply at once.
+`/tb config` (or right-click the minimap button) opens the settings window: panel, bobber ring and splash, alerts, map pins, lure button mode, the one-key cast key and profiles. Changes apply at once.
 
 Profiles are chosen per character. Create, switch, copy, delete or reset them on the Profiles tab; every character starts on the shared "Default" profile, and your settings from before 1.5.0 become that profile. Learned pools are shared by all profiles.
 
@@ -84,7 +92,7 @@ Profiles are chosen per character. Create, switch, copy, delete or reset them on
 - With no line out, the key casts Fishing.
 - While the line is out, the same key reels in the bobber and loots, with no mouse-over needed. You still press it yourself when the fish bites.
 
-If reeling in does nothing, turn on **Enable Interact Key** in the game's options. During the cast TackleBox sets `SoftTargetInteract` to 3 and `SoftTargetInteractRange` to 60, then puts your values back when the cast ends, after combat, at logout or at the next login.
+If reeling in does nothing, turn on **Enable Interact Key** in the game's options. During the cast TackleBox changes `SoftTargetInteract`, `SoftTargetInteractRange`, `SoftTargetInteractArc`, `SoftTargetNameplateInteract`, `SoftTargetIconGameObject` and `SoftTargetIconInteract`, then puts your values back when the cast ends, after combat, at logout or at the next login. The bobber ring needs the same settings, so this happens without a cast key too.
 
 Limits:
 - Interact picks the nearest interactable thing, so a nearby NPC or player can be grabbed instead of the bobber.
@@ -105,6 +113,8 @@ Limits:
 | `/tb flash` | Turn the screen flash for pool and lure alerts on or off |
 | `/tb lure` | Turn the lure expired alert on or off |
 | `/tb luremode` | Lure button: only when no lure is on, or always |
+| `/tb bobber` | Turn the bobber ring on or off |
+| `/tb splash` | Turn the louder splash on or off |
 | `/tb pins map` / `/tb pins minimap` | Hide or show learned-pool pins |
 | `/tb detect` | Turn pool alerts on or off |
 | `/tb camp` | Print camp buffs, cooldowns, recipes and camp reagents in your bags |
@@ -122,7 +132,7 @@ Limits:
 - Pool types and each zone's notable catches come from warcraft.wiki.gg and WarcraftTavern (Classic data); where pools spawn in Forever is not verified.
 - Camp buffs were confirmed in game: one shared "Camp Benefits" buff (about an hour) and "Campfire Nearby" while at a fire. Fish Bowl reagents (Raw Brilliant Smallfish, Empty Vial) come from warcraft.wiki.gg; Rack and Hut reagent IDs are not in the addon yet, so only the Fish Bowl can be offered for crafting.
 - Forever has no separate Uncommon/Rare fish items; a better catch is the same fish at a higher loot quality, which is what the Catch tab records.
-- There is no bite alert: the game gives addons no bite event.
+- There is no bite alert: the game gives addons no bite event. The ring shows where your bobber is, not when a fish bites.
 
 ## Libraries
 

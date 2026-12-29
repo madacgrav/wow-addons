@@ -18,7 +18,7 @@ end)
 -- global.pools[uiMapID] = { {x, y, t = poolKey, n, last} }, x/y are 0-1 zone coordinates
 local DEFAULTS = {
   profile = { locked = false, shown = true, frames = {}, minimapAngle = 200, tab = "where", flash = true, expanded = false,
-    pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing" },
+    pins = { map = true, minimap = true }, detect = true, lureAlert = true, lureMode = "missing", splashBoost = true, bobberMarker = true },
   global = { pools = {} },
 }
 local CHAR_DEFAULTS = { catches = {} }
@@ -40,6 +40,7 @@ function TB.ApplyProfile()
   if not TB.active then return end
   TB.PlaceDock(); TB.PlaceMinimap()
   TB.BindCast() -- no-op in combat; the PLAYER_REGEN_ENABLED handler below re-binds
+  TB.ApplyLeases()
   TB.Pins.Refresh(); TB.Refresh()
 end
 
@@ -277,11 +278,15 @@ TB.On("UNIT_SPELLCAST_CHANNEL_START", function(unit, _, spellID)
   local _, _, _, st, et = UnitChannelInfo("player")
   if not st or TB.Secret(st) or TB.Secret(et) then st = GetTime() * 1000; et = st + TB.DATA.castSeconds * 1000 end
   TB.StartCastBar(st, et)
+  TB.BobberStart() -- before FishingStart: reads the soft target before the settings change
+  TB.FishingStart()
   TB.ReelMode(true)
 end)
 TB.On("UNIT_SPELLCAST_CHANNEL_STOP", function(unit)
   if unit ~= "player" or not (TB.lastChannel and IsFishing(TB.lastChannel.spellID)) then return end
   TB.StopCastBar()
+  TB.BobberStop()
+  TB.FishingStop()
   TB.ReelMode(false)
   local stopT = GetTime()
   C_Timer.After(1, function()
@@ -354,7 +359,10 @@ function TB.Probe()
       .. " name " .. S(UnitName("softinteract")) .. " guid " .. S(UnitGUID("softinteract")))
   end)
   Try("tooltip", function() P("tooltip", tostring(GameTooltip:IsShown()) .. " " .. S(GameTooltipTextLeft1:GetText())) end)
-  Try("cvar", function() P("SoftTargetInteract", tostring(C_CVar.GetCVar("SoftTargetInteract"))) end)
+  for _, k in ipairs({ "SoftTargetInteract", "SoftTargetInteractRange", "SoftTargetInteractArc", "SoftTargetNameplateInteract",
+    "Sound_EnableAllSound", "Sound_EnableSFX", "Sound_SFXVolume", "Sound_MusicVolume", "Sound_AmbienceVolume" }) do
+    Try(k, function() P(k, tostring(C_CVar.GetCVar(k))) end)
+  end
   Try("map", function()
     local m = C_Map.GetBestMapForUnit("player")
     local pos = m and C_Map.GetPlayerMapPosition(m, "player")
@@ -481,6 +489,10 @@ SlashCmdList.TACKLEBOX = function(msg)
   elseif cmd == "probe" then TB.Probe()
   elseif cmd == "flash" then TB.db.flash = not TB.db.flash; TB.Print("flash " .. (TB.db.flash and "on" or "off"))
   elseif cmd == "lure" then TB.db.lureAlert = not TB.db.lureAlert; TB.Print("lure alert " .. (TB.db.lureAlert and "on" or "off"))
+  elseif cmd == "splash" then
+    TB.db.splashBoost = not TB.db.splashBoost; TB.ApplyLeases(); TB.Print("louder splash " .. (TB.db.splashBoost and "on" or "off"))
+  elseif cmd == "bobber" then
+    TB.db.bobberMarker = not TB.db.bobberMarker; TB.ApplyLeases(); TB.Print("bobber ring " .. (TB.db.bobberMarker and "on" or "off"))
   elseif cmd == "camp" then TB.CampProbe()
   elseif cmd == "detect" then TB.db.detect = not TB.db.detect; TB.Print("pool alerts " .. (TB.db.detect and "on" or "off"))
   elseif cmd == "pins" then
@@ -493,15 +505,15 @@ SlashCmdList.TACKLEBOX = function(msg)
     elseif InCombatLockdown() then TB.Print("can't change the cast key in combat")
     elseif not TB.HasBindAPI() then TB.Print("one-key cast is unavailable on your client")
     else
-      TB.db.castKey = key; TB.BindCast()
+      TB.db.castKey = key; TB.BindCast(); TB.ApplyLeases()
       TB.Print("cast key: " .. key .. ". If reeling in does nothing, turn on Enable Interact Key in the game's options.")
     end
   elseif cmd == "unbind" then
     if InCombatLockdown() then TB.Print("can't change the cast key in combat")
-    else TB.db.castKey = nil; TB.BindCast(); TB.Print("cast key cleared") end
+    else TB.db.castKey = nil; TB.BindCast(); TB.ApplyLeases(); TB.Print("cast key cleared") end
   elseif cmd == "luremode" then
     TB.db.lureMode = TB.db.lureMode == "always" and "missing" or "always"; TB.Refresh()
     TB.Print("lure button: " .. (TB.db.lureMode == "always" and "always shown" or "only when no lure is on"))
   elseif cmd == "config" then TB.OpenConfig()
-  else TB.Print("/tb config||show||hide||lock||reset||probe||flash||lure||luremode||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
+  else TB.Print("/tb config||show||hide||lock||reset||probe||flash||lure||luremode||bobber||splash||pins map||minimap||detect||camp||bind <key>||unbind") end -- || prints one pipe; a bare |h starts a chat link escape
 end

@@ -1,9 +1,9 @@
 local _, TB = ...
 
 -- AceConfig get/set write the active profile (TB.db) directly; the /tb toggles write the same keys
-local function Toggle(order, key, name, desc)
+local function Toggle(order, key, name, desc, after)
   return { type = "toggle", order = order, name = name, desc = desc,
-    get = function() return TB.db[key] end, set = function(_, v) TB.db[key] = v; TB.Refresh() end }
+    get = function() return TB.db[key] end, set = function(_, v) TB.db[key] = v; if after then after() end; TB.Refresh() end }
 end
 local function Pin(order, key, name)
   return { type = "toggle", order = order, name = name,
@@ -21,21 +21,25 @@ function TB.OptionsTable()
         locked = Toggle(3, "locked", "Lock position", "Stops shift-drag from moving the panel and bar"),
         reset = { type = "execute", order = 4, name = "Reset position", func = function() wipe(TB.db.frames); TB.PlaceDock() end },
       }),
-      alerts = Section(2, "Alerts", {
+      bobber = Section(2, "Bobber", {
+        bobberMarker = Toggle(1, "bobberMarker", "Ring on my bobber", "A pulsing gold ring on your bobber while the line is out", TB.ApplyLeases),
+        splashBoost = Toggle(2, "splashBoost", "Louder splash", "While you fish: sound effects up, music and ambience off. Your volumes come back 10 seconds after the last cast", TB.ApplyLeases),
+      }),
+      alerts = Section(3, "Alerts", {
         detect = Toggle(1, "detect", "Pool alerts", "Say when you hover or soft-target a fishing pool"),
         lureAlert = Toggle(2, "lureAlert", "Lure expired"),
         flash = Toggle(3, "flash", "Screen flash", "Flash the screen edge with pool and lure alerts"),
       }),
-      pins = Section(3, "Learned pools", {
+      pins = Section(4, "Learned pools", {
         map = Pin(1, "map", "World map"),
         minimap = Pin(2, "minimap", "Minimap"),
       }),
-      lure = Section(4, "Lure button", {
+      lure = Section(5, "Lure button", {
         lureMode = { type = "select", order = 1, name = "", width = "double",
           values = { missing = "Only when no lure is on the pole", always = "Always (click reapplies)" },
           get = function() return TB.db.lureMode end, set = function(_, v) TB.db.lureMode = v; TB.Refresh() end },
       }),
-      keybind = Section(5, "One-key cast", {
+      keybind = Section(6, "One-key cast", {
         hint = { type = "description", order = 1, fontSize = "small",
           name = "Casts Fishing; while the line is out the same key reels in. Needs Enable Interact Key in the game's options." },
         castKey = { type = "keybinding", order = 2, name = "",
@@ -44,7 +48,7 @@ function TB.OptionsTable()
           get = function() return TB.db.castKey or "" end,
           set = function(_, v)
             if InCombatLockdown() then return TB.Print("can't change the cast key in combat") end
-            TB.db.castKey = TB.NormalizeKey(v); TB.BindCast()
+            TB.db.castKey = TB.NormalizeKey(v); TB.BindCast(); TB.ApplyLeases()
           end },
       }),
     } },

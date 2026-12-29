@@ -49,6 +49,7 @@ function TB.StartCastBar(st, et)
     local f, left = TB.CastProgress(st, et, GetTime() * 1000)
     if not f then return end
     self:SetValue(1 - f); self.text:SetText(string.format("%.0fs", left))
+    self.label:SetText(TB.CastLabel(GetTime() - st / 1000, TB.BobberMarked(), TB.db.bobberMarker, InCombatLockdown()))
   end)
 end
 function TB.StopCastBar() bar:SetScript("OnUpdate", nil); bar.holder:Hide() end

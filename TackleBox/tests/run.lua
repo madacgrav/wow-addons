@@ -207,4 +207,34 @@ eq(TB.LureExpired(on, on), false, "lure: still on")
 eq(TB.LureExpired(on, { item = 6365, pole = true, lure = false }), false, "lure: other pole")
 eq(TB.LureExpired(on, { item = 2000, pole = false, lure = false }), false, "lure: swapped to weapon")
 
+-- Temporary CVars
+eq(TB.SameCVar("1.0", "1"), true, "cvar: number formats"); eq(TB.SameCVar("0.4", "1"), false, "cvar: differ"); eq(TB.SameCVar(nil, "1"), false, "cvar: missing")
+local want = { sfx = "1", music = "0", gone = "1" }
+local b, set = TB.LeasePlan(nil, want, { sfx = "0.4", music = "0.5" })
+eq(b.sfx, "0.4", "lease: backs up"); eq(set.sfx, "1", "lease: sets"); eq(b.gone, nil, "lease: unknown not backed up"); eq(set.gone, nil, "lease: unknown not set")
+local b2, set2 = TB.LeasePlan(b, want, { sfx = "1.0", music = "0" })
+eq(b2.sfx, "0.4", "lease: second keeps the original"); eq(next(set2), nil, "lease: second sets nothing")
+eq(TB.LeasePlan(b, want, { sfx = "0.7", music = "0" }).sfx, "0.7", "lease: player change becomes the backup")
+local r, back = TB.ReleasePlan({ sfx = "0.4", music = "0.5", range = "10" }, want, { sfx = "1.0", music = "0.2" })
+eq(back.sfx, "0.4", "release: restores ours"); eq(back.music, nil, "release: player change wins")
+eq(r.range, "10", "release: other group stays"); eq(r.sfx, nil, "release: group leaves the backup")
+eq((TB.ReleasePlan({ sfx = "0.4" }, want, { sfx = "1" })), nil, "release: empty backup is nil")
+
+-- Bobber
+local G, H = "GameObject-0-4615-1-6-35591-00001A2B3C", "GameObject-0-4615-1-6-35591-00004D5E6F"
+eq(TB.IsBobber(G, nil, 35591), true, "bobber: entry ID"); eq(TB.IsBobber(nil, nil, 35591), false, "bobber: no GUID")
+eq(TB.IsBobber("GameObject-0-4615-1-6-1731-00001A2B3C", "Copper Vein", 35591), false, "bobber: other object")
+eq(TB.IsBobber("GameObject-0-4615-1-6-99999-00001A2B3C", "Fishing Bobber", 35591), true, "bobber: name fallback")
+eq(TB.IsBobber("Creature-0-4615-1-6-35591-B15831B582", "Bobber", 35591), false, "bobber: creature")
+local s = TB.NewBobberState(G, nil, nil)
+eq(TB.ClaimBobber(s, G), false, "claim: last cast's bobber"); eq(TB.ClaimBobber(s, H), true, "claim: first new one")
+eq(TB.ClaimBobber(s, H), true, "claim: keeps it"); eq(TB.ClaimBobber(s, "GameObject-0-1-1-1-35591-0F"), false, "claim: someone else's")
+eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 3), H), false, "claim: targeted before the cast")
+eq(TB.ClaimBobber(TB.NewBobberState(nil, H, 0.1), H), true, "claim: target changed as the cast began")
+
+-- Cast bar label
+eq(TB.CastLabel(1.9, false, true, false), "Line in the water", "label: still landing"); eq(TB.CastLabel(2, false, true, false), "Face your bobber", "label: hint")
+eq(TB.CastLabel(9, true, true, false), "Line in the water", "label: marked"); eq(TB.CastLabel(9, false, false, false), "Line in the water", "label: marker off")
+eq(TB.CastLabel(9, false, true, true), "Line in the water", "label: combat")
+
 print("all tests passed")
